@@ -1,6 +1,7 @@
 package org.splashform.antlr4
 
 import org.antlr.v4.kotlinruntime.CharStreams
+import org.antlr.v4.kotlinruntime.tree.ParseTreeListener
 import org.splashform.elParser.common.SyntaxReader
 import org.reflections.Reflections
 import org.reflections.scanners.Scanners
@@ -21,7 +22,7 @@ class ReaderTestUtil {
      * @throws IOException
      */
     @kotlin.Throws(IOException::class)
-    fun runTest(fileExt: String, artefactType: String, reader: SyntaxReader<*, *>, sourceModuleClass: Class<*>) {
+    fun runTest(fileExt: String, artefactType: String, reader: SyntaxReader<*, *>, listener: ParseTreeListener, sourceModuleClass: Class<*>) {
         var reflections: Reflections
 
         // find the paths in callers resources area
@@ -36,7 +37,7 @@ class ReaderTestUtil {
         val passPaths = ArrayList<String>(reflections.getResources(Pattern.compile(".*\\.$fileExt")))
 
         //        passPaths = new ArrayList<>(reflections.getResources (Pattern.compile(".*anatomical_location_precise\\.v0\\." + fileExt)));
-        val passErrorCount = executeTestGroup(passPaths, artefactType, reader)
+        val passErrorCount = executeTestGroup(passPaths, artefactType, reader, listener)
         val passGroupCount = passPaths.size
 
         // run failing tests;
@@ -50,7 +51,7 @@ class ReaderTestUtil {
                 .setScanners(Scanners.Resources)
         )
         val failPaths = ArrayList<String>(reflections.getResources(Pattern.compile(".*\\.$fileExt")))
-        val failErrorCount = executeTestGroup(failPaths, artefactType, reader)
+        val failErrorCount = executeTestGroup(failPaths, artefactType, reader, listener)
         val failGroupCount = failPaths.size
 
         if (passErrorCount > 0 || failErrorCount != failPaths.size)
@@ -62,11 +63,11 @@ class ReaderTestUtil {
 
     // --------------------------- Implementation ------------------------------
     @kotlin.Throws(IOException::class)
-    private fun executeTestGroup(paths: MutableList<String>, artefactType: String, reader: SyntaxReader<*, *>): Int {
+    private fun executeTestGroup(paths: MutableList<String>, artefactType: String, reader: SyntaxReader<*, *>, listener: ParseTreeListener): Int {
         var errorCount = 0
         for (pathName in paths) {
             javaClass.getResourceAsStream("/$pathName").use { stream ->
-                reader.read(CharStreams.fromStream(stream, Charsets.UTF_8), artefactType, 0)
+                reader.read(CharStreams.fromStream(stream, Charsets.UTF_8), artefactType, 0, listener)
                 // report results
                 if (reader.errors.hasErrors()) {
                     errorCount++
