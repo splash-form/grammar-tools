@@ -1,8 +1,5 @@
 package org.splashform.bmmUtils
 
-// import com.intellij.openapi.diagnostic.Logger
-
-
 enum class LogLevel { OFF, ERROR, WARN, TRACE, DEBUG }
 
 fun interface LoggerSink {
@@ -35,7 +32,8 @@ object Logger {
 /**
  * Usage:
  * Tests / simple tools: LoggerConfig.toConsole(LogLevel.DEBUG) once in main.
- * IntelliJ plugin: own setupLibraryLoggerForIdea() as below and ignore LoggerConfig.
+ * IntelliJ plugin or mixed contexts: LoggerConfig.autoDetect(level) — routes to
+ * IntelliJ's diagnostic logger when running inside the IDE, otherwise to console.
  */
 object LoggerConfig {
     fun disable() {
@@ -43,33 +41,32 @@ object LoggerConfig {
         Logger.sink = null
     }
 
-    fun toConsole(level: LogLevel = LogLevel.TRACE) {
+    /** Routes to IntelliJ's diagnostic logger if available, otherwise to console. */
+    fun autoDetect(level: LogLevel = LogLevel.TRACE) {
         Logger.level = level
-        Logger.sink = LoggerSink { msgLevel, msg ->
+        Logger.sink = tryBuildIdeaSink() ?: LoggerSink { msgLevel, msg ->
             if (msgLevel.ordinal <= Logger.level.ordinal) {
                 System.err.println("[${msgLevel.name}] ${msg()}")
             }
         }
     }
-}
 
-/**
- * Use the following to connect to the IntelliJ platform logger.
- */
-//private val LOG = com.intellij.openapi.diagnostic.Logger.getInstance("org.splashform.mylib")
-//
-//fun setupLibraryLoggerForIdea() {
-//    Logger.sink = LoggerSink { level, msg ->
-//        when (level) {
-//            LogLevel.ERROR -> LOG.error(msg())
-//            LogLevel.WARN  -> LOG.warn(msg())
-//            LogLevel.INFO  -> LOG.info(msg())
-//            LogLevel.DEBUG -> LOG.debug(msg())
-//            LogLevel.TRACE -> LOG.debug(msg()) // IDEA has no separate TRACE
-//            LogLevel.OFF   -> {}               // Ignore
-//        }
-//    }
-//
-//    // Set a “desired” logical level for your library
-//    Logger.level = LogLevel.DEBUG
-//}
+    private fun tryBuildIdeaSink(): LoggerSink? = try {
+        val cls       = Class.forName("com.intellij.openapi.diagnostic.Logger")
+        val getInstance = cls.getMethod("getInstance", String::class.java)
+        val log       = getInstance.invoke(null, "org.splashform.bmm")
+        val error     = cls.getMethod("error", String::class.java)
+        val warn      = cls.getMethod("warn",  String::class.java)
+        val info      = cls.getMethod("info",  String::class.java)
+        val debug     = cls.getMethod("debug", String::class.java)
+        LoggerSink { msgLevel, msg ->
+            when (msgLevel) {
+                LogLevel.ERROR -> error.invoke(log, msg())
+                LogLevel.WARN  -> warn.invoke(log, msg())
+                LogLevel.TRACE -> info.invoke(log, msg())
+                LogLevel.DEBUG -> debug.invoke(log, msg())
+                LogLevel.OFF   -> {}
+            }
+        }
+    } catch (_: ClassNotFoundException) { null }
+}
