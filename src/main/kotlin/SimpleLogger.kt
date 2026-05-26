@@ -52,21 +52,22 @@ object LoggerConfig {
     }
 
     private fun tryBuildIdeaSink(): LoggerSink? = try {
-        val cls       = Class.forName("com.intellij.openapi.diagnostic.Logger")
+        val cls         = Class.forName("com.intellij.openapi.diagnostic.Logger")
         val getInstance = cls.getMethod("getInstance", String::class.java)
-        val log       = getInstance.invoke(null, "org.splashform.bmm")
-        val error     = cls.getMethod("error", String::class.java)
-        val warn      = cls.getMethod("warn",  String::class.java)
-        val info      = cls.getMethod("info",  String::class.java)
-        val debug     = cls.getMethod("debug", String::class.java)
+        val log         = getInstance.invoke(null, "org.splashform.bmm")
+        val warn        = cls.getMethod("warn",  String::class.java)
+        val info        = cls.getMethod("info",  String::class.java)
+        val debug       = cls.getMethod("debug", String::class.java)
+        // All levels map to warn or below: IntelliJ's Logger.error() throws in
+        // development mode and is reserved for programming assertions, not domain errors.
         LoggerSink { msgLevel, msg ->
             when (msgLevel) {
-                LogLevel.ERROR -> error.invoke(log, msg())
+                LogLevel.ERROR -> warn.invoke(log, msg())
                 LogLevel.WARN  -> warn.invoke(log, msg())
                 LogLevel.TRACE -> info.invoke(log, msg())
                 LogLevel.DEBUG -> debug.invoke(log, msg())
                 LogLevel.OFF   -> {}
             }
         }
-    } catch (_: ClassNotFoundException) { null }
+    } catch (_: Exception) { null }
 }
