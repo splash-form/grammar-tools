@@ -47,3 +47,16 @@ fun File.shortPath(levels: Int = 4): String {
     val prefix = if (taken.size < parts.size) "…/" else ""
     return prefix + taken.joinToString("/")
 }
+
+/**
+ * Exception handling helper functions
+ */
+fun Throwable.toClickableReport(): String {
+    val top = stackTrace.firstOrNull()
+        ?: return "${this::class.qualifiedName}: ${message.orEmpty()}"
+
+    return buildString {
+        appendLine("${this@toClickableReport::class.qualifiedName}: ${message.orEmpty()}")
+        appendLine("\tat ${top.className}.${top.methodName}(${top.fileName}:${top.lineNumber})")
+    }
+}
