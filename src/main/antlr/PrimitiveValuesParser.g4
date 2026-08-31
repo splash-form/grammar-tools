@@ -10,11 +10,15 @@ parser grammar PrimitiveValuesParser;
 options { tokenVocab=PrimitiveValuesLexer; }
 
 primitiveObject :
+      primitiveStructure
+    | primitiveValue
+    ;
+
+primitiveStructure :
       primitiveList
     | primitiveArray
     | primitiveSet
     | primitiveInterval
-    | primitiveValue
     | primitiveMap
     ;
 
