@@ -9,7 +9,7 @@ plugins {
 val antlrKotlinVersion = extra["antlrKotlinVersion"]
 
 dependencies {
-    implementation(project(":elParser"))
+    implementation("org.splashform:elParser:0.1.0")
     implementation("com.strumenta:antlr-kotlin-runtime:${antlrKotlinVersion}")
     testImplementation(kotlin("test"))
 }
