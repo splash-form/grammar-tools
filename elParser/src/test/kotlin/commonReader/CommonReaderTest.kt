@@ -1,7 +1,7 @@
 package org.splashform.elParser.commonReader
 
 import org.junit.jupiter.api.Test
-import org.splashform.antlr4.ReaderTestUtil
+import org.splashform.elParser.testutil.ReaderTestUtil
 import org.splashform.elParser.cadlReader.Cadl2Reader
 import org.splashform.elParser.elReader.ElReader
 import org.slf4j.Logger

@@ -38,9 +38,9 @@ artifacts {
 dependencies {
     coreGrammars(project(":grammar-core"))
 
-    implementation(project(":bmmUtils"))
-
-    testImplementation(project(":testFixtures"))
+    // bmmUtils lives in bmm-tools and is consumed as a published binary artifact
+    // (not a project() reference) so this repo can build standalone.
+    implementation("org.splashform:bmmUtils:0.3.4")
 
     antlr("org.antlr:antlr4:$antlrVersion")
     antlr("com.strumenta:antlr-kotlin-target:$antlrKotlinVersion")
