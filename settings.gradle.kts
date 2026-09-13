@@ -5,11 +5,8 @@
 
 dependencyResolutionManagement {
     // Use Maven Central as the default repository (where Gradle will download dependencies) in all subprojects.
-    // mavenLocal() comes first so a locally `publishToMavenLocal`-ed bmmUtils (from bmm-tools) is picked up
-    // during development, ahead of whatever is on Maven Central.
     @Suppress("UnstableApiUsage")
     repositories {
-        mavenLocal()
         mavenCentral()
     }
 }
@@ -25,3 +22,4 @@ rootProject.name = "grammar-tools"
 // via Gradle composite builds (includeBuild / source dependencies) rather than copied.
 include(":grammar-core")
 include(":elParser")
+include(":grammarUtils")

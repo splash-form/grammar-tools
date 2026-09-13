@@ -6,8 +6,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 grammar-tools holds ANTLR grammar sources and a small expression/constraint-language parser
 framework shared by [`bmm-tools`](../bmm-tools) and [`amm-tools`](../amm-tools). It used to live
-inside `bmm-tools` (as `grammar-core` and `elParser`) but was extracted here — via `git subtree
-split`, so history/blame are preserved — once `amm-tools` needed the same grammars.
+inside `bmm-tools` (as `grammar-core`, `elParser`, and `bmmUtils`) but was extracted here — via
+`git subtree split`, so history/blame are preserved — once `amm-tools` needed the same grammars.
 
 This repo builds standalone (`./gradlew build`) and is also consumed by both `bmm-tools` and
 `amm-tools` as a Gradle **composite build** (`includeBuild("../grammar-tools")` in their
@@ -28,12 +28,14 @@ that expose `.g4` sources.
   handling) plus the EL (Expression Language) and cADL (constraint) readers/grammars. Published to
   Maven (`org.splashform:elParser`) for its compiled classes, *and* exposes its own `.g4` sources
   the same way `grammar-core` does, via the `grammarElements` configuration, since consumers'
-  grammars import `ElLexer.g4`/`Cadl2Lexer.g4` directly.
-
-`elParser` depends on `org.splashform:bmmUtils` (published from `bmm-tools`) as an ordinary binary
-Maven dependency, not a project reference — this repo doesn't need `bmm-tools`' full module tree to
-build. Run `./gradlew :bmmUtils:publishToMavenLocal` in `bmm-tools` at least once (and again
-whenever `bmmUtils` changes) before building this repo or anything that includes it.
+  grammars import `ElLexer.g4`/`Cadl2Lexer.g4` directly. Depends on `grammarUtils` via a plain
+  `project(":grammarUtils")` reference (same repo).
+- **`grammarUtils`** — generic utilities (`Interval`, `MultiplicityInterval`, logging/collection
+  helpers). Originally `bmm-tools`' own `bmmUtils` module; moved here (and renamed, since it's no
+  longer BMM-specific) because `elParser` depends on it and needed to build standalone without
+  pulling in `bmm-tools`' whole module tree. Published to Maven (`org.splashform:grammarUtils`) for
+  consumers that only want it directly, but within this repo it's a same-repo source dependency —
+  no publish step involved in normal development.
 
 ## Consuming this repo
 
@@ -51,14 +53,14 @@ dependencies {
     libGrammars("org.splashform:grammar-core:0.1.0")
     libGrammars("org.splashform:elParser:0.1.0")
     implementation("org.splashform:elParser:0.1.0")
+    implementation("org.splashform:grammarUtils:0.1.0")  // if the consumer needs it directly
 }
 ```
 
 Gradle substitutes these coordinates with the real projects here because group/name match (the
-version string is required syntactically but doesn't drive substitution). Because of `includeBuild`,
-**the consuming repo's own `dependencyResolutionManagement.repositories` governs resolution for the
-whole composite**, including this repo's `bmmUtils` dependency — that's why both `bmm-tools` and
-`amm-tools` list `mavenLocal()` ahead of `mavenCentral()` in their settings.
+version string is required syntactically but doesn't drive substitution). This whole chain resolves
+entirely at source level — `elParser`'s own dependency on `grammarUtils` is internal to this repo —
+so consuming `bmm-tools`/`amm-tools` need no `mavenLocal()` entry or publish step for any of it.
 
 ## Making a change
 
