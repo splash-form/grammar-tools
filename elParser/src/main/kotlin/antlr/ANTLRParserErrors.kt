@@ -58,6 +58,11 @@ class ANTLRParserErrors : IANTLRParserErrors {
         warningList.add(ANTLRParserMessage(group, error, shortMessage, line, charPositionInLine, length, offendingSymbol))
     }
 
+    fun appendMessages(other: ANTLRParserErrors) {
+        warningList.addAll(other.warnings())
+        errorList.addAll(other.errors())
+    }
+
     fun logToLogger() {
         for (message in warningList) {
             logger.warn(message.qualifiedMessage())
@@ -99,12 +104,9 @@ class ANTLRParserErrors : IANTLRParserErrors {
     }
 
     // Append a list of messages to current String result
-    private fun append(result: StringBuilder, level: String?, messages: MutableList<ANTLRParserMessage>) {
-        for (message in messages) {
-            result.append(level)
-            result.append(": ")
-            result.append(message.qualifiedMessage())
-            result.append("\n")
+    private fun append(result: StringBuilder, level: String?, messages: List<ANTLRParserMessage>) {
+        messages.forEach { msg ->
+            result.append("$level : ${msg.qualifiedMessage()} \n")
         }
     }
 
