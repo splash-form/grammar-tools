@@ -45,6 +45,7 @@ dependencies {
 
     implementation("com.strumenta:antlr-kotlin-runtime:${antlrKotlinVersion}")
     testImplementation(kotlin("test"))
+    testImplementation(project(":testFixtures"))
 }
 
 val syncCoreGrammars by tasks.registering(Sync::class) {

@@ -6,8 +6,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 grammar-tools holds ANTLR grammar sources and a small expression/constraint-language parser
 framework shared by [`bmm-tools`](../bmm-tools) and [`amm-tools`](../amm-tools). It used to live
-inside `bmm-tools` (as `grammar-core`, `elParser`, and `bmmUtils`) but was extracted here — via
-`git subtree split`, so history/blame are preserved — once `amm-tools` needed the same grammars.
+inside `bmm-tools` (as `grammar-core`, `elParser`, `bmmUtils`, and `testFixtures`) but was
+extracted here — via `git subtree split`, so history/blame are preserved — once `amm-tools` needed
+the same grammars (and test infrastructure).
 
 This repo builds standalone (`./gradlew build`) and is also consumed by both `bmm-tools` and
 `amm-tools` as a Gradle **composite build** (`includeBuild("../grammar-tools")` in their
@@ -36,6 +37,13 @@ that expose `.g4` sources.
   pulling in `bmm-tools`' whole module tree. Published to Maven (`org.splashform:grammarUtils`) for
   consumers that only want it directly, but within this repo it's a same-repo source dependency —
   no publish step involved in normal development.
+- **`testFixtures`** — test-only helper (`ReaderTestUtil`, package `org.splashform.antlr4`) that
+  runs a `SyntaxReader` against pass/fail groups of resource files under a test module's
+  classpath. Originally `bmm-tools`' own `testFixtures` module; moved here because both
+  `bmmParser` (in `bmm-tools`) and `ammParser` (in `amm-tools`) need it for their grammar reader
+  tests. Depends on `elParser` via `project(":elParser")`; `elParser`'s own tests depend back on
+  it via `project(":testFixtures")` — not a cycle, since that's `elParser`'s *test* source set
+  depending on a module whose *main* source set depends on `elParser`'s *main* source set.
 
 ## Consuming this repo
 
@@ -54,6 +62,7 @@ dependencies {
     libGrammars("org.splashform:elParser:0.1.0")
     implementation("org.splashform:elParser:0.1.0")
     implementation("org.splashform:grammarUtils:0.1.0")  // if the consumer needs it directly
+    testImplementation("org.splashform:testFixtures:0.1.0")  // for reader/grammar tests
 }
 ```
 

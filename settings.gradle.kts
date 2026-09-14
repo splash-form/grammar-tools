@@ -23,3 +23,4 @@ rootProject.name = "grammar-tools"
 include(":grammar-core")
 include(":elParser")
 include(":grammarUtils")
+include(":testFixtures")
