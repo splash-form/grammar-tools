@@ -3,14 +3,10 @@ package org.splashform.elParser.testutil
 import org.antlr.v4.kotlinruntime.CharStreams
 import org.antlr.v4.kotlinruntime.tree.ParseTreeListener
 import org.splashform.elParser.common.SyntaxReader
-import org.reflections.Reflections
-import org.reflections.scanners.Scanners
-import org.reflections.util.ConfigurationBuilder
-import org.reflections.util.FilterBuilder
 import java.io.IOException
-import java.util.regex.Pattern
-import kotlin.collections.ArrayList
-import kotlin.collections.MutableList
+import java.nio.file.Files
+import java.nio.file.Path
+import java.nio.file.Paths
 
 /**
  * Test-only helper for elParser's own reader tests. Not shared outside this module —
@@ -27,32 +23,15 @@ class ReaderTestUtil {
      */
     @kotlin.Throws(IOException::class)
     fun runTest(fileExt: String, artefactType: String, reader: SyntaxReader<*, *>, listener: ParseTreeListener, sourceModuleClass: Class<*>) {
-        var reflections: Reflections
-
-        // find the paths in callers resources area
         val classLoader = sourceModuleClass.classLoader
-        reflections = Reflections(
-            ConfigurationBuilder()
-                .addClassLoaders(classLoader)
-                .forPackage("$artefactType.pass")
-                .filterInputsBy(FilterBuilder().includePackage("$artefactType.pass"))
-                .setScanners(Scanners.Resources)
-        )
-        val passPaths = ArrayList<String>(reflections.getResources(Pattern.compile(".*\\.$fileExt")))
 
+        val passPaths = findResourceFiles(classLoader, "$artefactType/pass", fileExt)
         val passErrorCount = executeTestGroup(passPaths, artefactType, reader, listener)
         val passGroupCount = passPaths.size
 
         // run failing tests;
         // TODO: many of these tests will pass pure parsing, until we implement validation passes.
-        reflections = Reflections(
-            ConfigurationBuilder()
-                .addClassLoaders(classLoader)
-                .forPackage("$artefactType.fail")
-                .filterInputsBy(FilterBuilder().includePackage("$artefactType.fail"))
-                .setScanners(Scanners.Resources)
-        )
-        val failPaths = ArrayList<String>(reflections.getResources(Pattern.compile(".*\\.$fileExt")))
+        val failPaths = findResourceFiles(classLoader, "$artefactType/fail", fileExt)
         val failErrorCount = executeTestGroup(failPaths, artefactType, reader, listener)
         val failGroupCount = failPaths.size
 
@@ -64,21 +43,36 @@ class ReaderTestUtil {
     }
 
     // --------------------------- Implementation ------------------------------
+
+    /**
+     * Find all files with the given extension under a resource directory on the caller's
+     * classpath, recursing into subdirectories. Test resources are always exploded on disk
+     * (never packaged into a jar) when running via Gradle or the IDE, so a plain filesystem
+     * walk from the resolved resource directory is all that's needed here.
+     */
+    private fun findResourceFiles(classLoader: ClassLoader, resourceDir: String, fileExt: String): List<Path> {
+        val url = classLoader.getResource(resourceDir) ?: return emptyList()
+        val root = Paths.get(url.toURI())
+        return Files.walk(root).use { paths ->
+            paths.filter { Files.isRegularFile(it) && it.toString().endsWith(".$fileExt") }.toList()
+        }
+    }
+
     @kotlin.Throws(IOException::class)
-    private fun executeTestGroup(paths: MutableList<String>, artefactType: String, reader: SyntaxReader<*, *>, listener: ParseTreeListener): Int {
+    private fun executeTestGroup(paths: List<Path>, artefactType: String, reader: SyntaxReader<*, *>, listener: ParseTreeListener): Int {
         var errorCount = 0
-        for (pathName in paths) {
-            javaClass.getResourceAsStream("/$pathName").use { stream ->
+        for (path in paths) {
+            Files.newInputStream(path).use { stream ->
                 reader.read(CharStreams.fromStream(stream, Charsets.UTF_8), artefactType, 0, listener)
                 // report results
                 if (reader.errors.hasErrors()) {
                     errorCount++
-                    println("ERRORS: ----------------- $pathName ----------------")
+                    println("ERRORS: ----------------- $path ----------------")
                     println(reader.errors.errors()[0].qualifiedMessage()) // first error only
                     println()
                 }
                 if (reader.errors.hasWarnings()) {
-                    println("WARNINGS:  ----------------- $pathName ----------------");
+                    println("WARNINGS:  ----------------- $path ----------------");
                     println(reader.errors.warnings()[0].qualifiedMessage()); // first error only
                     println();
                 }
