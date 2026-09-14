@@ -10,7 +10,7 @@ object SyntaxUtils {
      * Efficiently crunch a List<TerminalNode> containing lines of text
      * into a single string
     </TerminalNode> */
-    fun textToCharStream(nodeList: MutableList<TerminalNode>): CharStream {
+    fun textToCharStream(nodeList: List<TerminalNode>): CharStream {
         val sb = StringBuilder(TEXT_SECTION_SIZE)
         for (node in nodeList) sb.append(node.text)
         return CharStreams.fromString(sb.toString())
