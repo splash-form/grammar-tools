@@ -1,58 +1,33 @@
 package org.splashform.antlr
 
-class ANTLRParserMessage {
-    val group: String
-    var message: String = ""
-    var shortMessage: String = ""
+class ANTLRParserMessage(
+    group: String,
+    message: String,
+    shortMessage: String = "",
+    lineNumber: Int = 1,
+    columnNumber: Int = 1,
+    length: Int = 0,
+    offendingSymbol: String = ""
+) {
+    var group: String = group
+
+    var message: String = message
+
+    var shortMessage: String = shortMessage
         private set
-    private var lineNumber: Int = 1
-    private var columnNumber: Int = 1
-    var length: Int = 0
+
+    var lineNumber: Int = lineNumber
         private set
-    var offendingSymbol: String = ""
+    var columnNumber: Int = columnNumber
         private set
 
-    constructor(group: String, message: String) {
-        this.group = group
-        this.message = message
-    }
+    var length: Int = length
+        private set
 
-    constructor(group: String, message: String, shortMessage: String, lineNumber: Int, columnNumber: Int) {
-        this.group = group
-        this.message = message
-        this.shortMessage = shortMessage
-        this.lineNumber = lineNumber
-        this.columnNumber = columnNumber
-    }
-
-    constructor(
-        group: String,
-        message: String,
-        shortMessage: String,
-        lineNumber: Int,
-        columnNumber: Int,
-        length: Int,
-        offendingSymbol: String
-    ) {
-        this.group = group
-        this.message = message
-        this.shortMessage = shortMessage
-        this.lineNumber = lineNumber
-        this.columnNumber = columnNumber
-        this.length = length
-        this.offendingSymbol = offendingSymbol
-    }
-
+    var offendingSymbol: String = offendingSymbol
+        private set
 
     fun qualifiedMessage(): String {
         return "[" + group + "] " + message
-    }
-
-    fun getLineNumber(): Int {
-        return lineNumber!!
-    }
-
-    fun getColumnNumber(): Int {
-        return columnNumber!!
     }
 }
