@@ -59,20 +59,21 @@ class ReaderTestUtil {
     private fun executeTestGroup(paths: List<Path>, artefactType: String, reader: SyntaxReader<*, *>, listener: ParseTreeListener): Int {
         var errorCount = 0
         for (path in paths) {
-            Files.newInputStream(path).use { stream ->
-                reader.read(CharStreams.fromStream(stream, Charsets.UTF_8), artefactType, 0, listener)
-                // report results
-                if (reader.errors.hasErrors()) {
-                    errorCount++
-                    println("ERRORS: ----------------- $path ----------------")
-                    println(reader.errors.errors()[0].qualifiedMessage()) // first error only
-                    println()
-                }
-                if (reader.errors.hasWarnings()) {
-                    println("WARNINGS:  ----------------- $path ----------------");
-                    println(reader.errors.warnings()[0].qualifiedMessage()); // first error only
-                    println();
-                }
+            // Decoding as UTF-8 turns a UTF-8 BOM (EF BB BF) into a leading U+FEFF character;
+            // strip it so it doesn't get fed to the lexer as the first input character.
+            val text = String(Files.readAllBytes(path), Charsets.UTF_8).removePrefix("﻿")
+            reader.read(CharStreams.fromString(text, path.toString()), artefactType, 0, listener)
+            // report results
+            if (reader.errors.hasErrors()) {
+                errorCount++
+                println("ERRORS: ----------------- $path ----------------")
+                println(reader.errors.errors()[0].qualifiedMessage()) // first error only
+                println()
+            }
+            if (reader.errors.hasWarnings()) {
+                println("WARNINGS:  ----------------- $path ----------------");
+                println(reader.errors.warnings()[0].qualifiedMessage()); // first error only
+                println();
             }
         }
         return errorCount
