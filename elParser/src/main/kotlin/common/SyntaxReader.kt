@@ -48,9 +48,6 @@ abstract class SyntaxReader<L : Lexer, P : Parser>
     // template routine for Parser-specific processing
     protected abstract fun doParse(lineOffset: Int, listener: ParseTreeListener)
 
-    // This error collector just records errors from one kind of syntax i.e. of the current artefact. For Artefacts
-    // that can have their own syntax, plus subordinate parts with other syntaxes, a multi-parser error collector
-    // will additionally be needed.
     var errors: ANTLRParserErrors = ANTLRParserErrors()
 
     var lexer: L? = null

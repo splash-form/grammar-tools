@@ -7,6 +7,7 @@ import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.Paths
+import kotlin.io.path.name
 
 class ReaderTestUtil {
     /**
@@ -66,12 +67,12 @@ class ReaderTestUtil {
             // report results
             if (reader.errors.hasErrors()) {
                 errorCount++
-                println("ERRORS: ----------------- $path ----------------")
+                println("ERRORS: ----------------- ${path.subpath(path.count()-5, path.count())} ----------------")
                 println(reader.errors.errors()[0].qualifiedMessage()) // first error only
                 println()
             }
             if (reader.errors.hasWarnings()) {
-                println("WARNINGS:  ----------------- $path ----------------");
+                println("WARNINGS:  ----------------- ${path.subpath(path.count()-5, path.count())} ----------------");
                 println(reader.errors.warnings()[0].qualifiedMessage()); // first error only
                 println();
             }
