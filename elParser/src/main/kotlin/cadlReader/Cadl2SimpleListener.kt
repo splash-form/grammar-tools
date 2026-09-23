@@ -37,16 +37,6 @@ public class Cadl2SimpleListener : Cadl2ParserBaseListener() {
     /**
      * The default implementation does nothing.
      */
-    override fun enterNodeIdCode(ctx: Cadl2Parser.NodeIdCodeContext) {}
-
-    /**
-     * The default implementation does nothing.
-     */
-    override fun exitNodeIdCode(ctx: Cadl2Parser.NodeIdCodeContext) {}
-
-    /**
-     * The default implementation does nothing.
-     */
     override fun enterCAttributes(ctx: Cadl2Parser.CAttributesContext) {}
 
     /**
@@ -173,16 +163,6 @@ public class Cadl2SimpleListener : Cadl2ParserBaseListener() {
      * The default implementation does nothing.
      */
     override fun exitArchetypeIdConstraint(ctx: Cadl2Parser.ArchetypeIdConstraintContext) {}
-
-    /**
-     * The default implementation does nothing.
-     */
-    override fun enterArchetypeIdPath(ctx: Cadl2Parser.ArchetypeIdPathContext) {}
-
-    /**
-     * The default implementation does nothing.
-     */
-    override fun exitArchetypeIdPath(ctx: Cadl2Parser.ArchetypeIdPathContext) {}
 
     /**
      * The default implementation does nothing.
@@ -1104,85 +1084,6 @@ public class Cadl2SimpleListener : Cadl2ParserBaseListener() {
      */
     override fun exitAdlPath(ctx: Cadl2Parser.AdlPathContext) {}
 
-    /**
-     * The default implementation does nothing.
-     */
-    override fun enterAdlPathSegment(ctx: Cadl2Parser.AdlPathSegmentContext) {}
-
-    /**
-     * The default implementation does nothing.
-     */
-    override fun exitAdlPathSegment(ctx: Cadl2Parser.AdlPathSegmentContext) {}
-
-    /**
-     * The default implementation does nothing.
-     */
-    override fun enterAdlPathPredicate(ctx: Cadl2Parser.AdlPathPredicateContext) {}
-
-    /**
-     * The default implementation does nothing.
-     */
-    override fun exitAdlPathPredicate(ctx: Cadl2Parser.AdlPathPredicateContext) {}
-
-    /**
-     * The default implementation does nothing.
-     */
-    override fun enterArchetypeIdPredicate(ctx: Cadl2Parser.ArchetypeIdPredicateContext) {}
-
-    /**
-     * The default implementation does nothing.
-     */
-    override fun exitArchetypeIdPredicate(ctx: Cadl2Parser.ArchetypeIdPredicateContext) {}
-
-    /**
-     * The default implementation does nothing.
-     */
-    override fun enterIdCode(ctx: Cadl2Parser.IdCodeContext) {}
-
-    /**
-     * The default implementation does nothing.
-     */
-    override fun exitIdCode(ctx: Cadl2Parser.IdCodeContext) {}
-
-    /**
-     * The default implementation does nothing.
-     */
-    override fun enterAugmentedAdlPath(ctx: Cadl2Parser.AugmentedAdlPathContext) {}
-
-    /**
-     * The default implementation does nothing.
-     */
-    override fun exitAugmentedAdlPath(ctx: Cadl2Parser.AugmentedAdlPathContext) {}
-
-    /**
-     * The default implementation does nothing.
-     */
-    override fun enterModelPath(ctx: Cadl2Parser.ModelPathContext) {}
-
-    /**
-     * The default implementation does nothing.
-     */
-    override fun exitModelPath(ctx: Cadl2Parser.ModelPathContext) {}
-
-    /**
-     * The default implementation does nothing.
-     */
-    override fun enterModelSubPath(ctx: Cadl2Parser.ModelSubPathContext) {}
-
-    /**
-     * The default implementation does nothing.
-     */
-    override fun exitModelSubPath(ctx: Cadl2Parser.ModelSubPathContext) {}
-
-    /**
-     * The default implementation does nothing.
-     */
-    override fun enterModelPathSegment(ctx: Cadl2Parser.ModelPathSegmentContext) {}
-
-    /**
-     * The default implementation does nothing.
-     */
-    override fun exitModelPathSegment(ctx: Cadl2Parser.ModelPathSegmentContext) {}
 
     /**
      * The default implementation does nothing.

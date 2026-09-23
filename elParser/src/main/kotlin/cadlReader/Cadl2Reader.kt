@@ -18,7 +18,7 @@ class Cadl2Reader  // -------------- Creation ------------------
     }
 
     override fun doParse(lineOffset: Int, listener: ParseTreeListener) {
-        val ccoObjectCtx = parser!!.cComplexObject()
+        val ccoObjectCtx = parser!!.cRootObject()
 
         // traverse if artefact well-formed
         if (errors.hasNoErrors()) {
