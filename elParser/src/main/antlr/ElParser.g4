@@ -31,6 +31,33 @@ genericTypeId: simpleTypeName '<' typeId ( ',' typeId )* '>' ;
 //
 // Stratified expression grammar
 //
+// Note on spurious "FULL AMBIGUITY" warnings: parsing real .bmml sources through this grammar
+// reports numerous ANTLR FULL AMBIGUITY warnings (always exact: false), centred on the
+// loop-continue-vs-exit decision of the `( op operand )*` repetitions below - most visibly
+// elExprAnd's and elExprEquality's. These are confirmed benign, not a grammar defect:
+//
+// - elExpression (and everything under it) is reached from dozens of unrelated call sites
+//   across the combined Bmml+Cadl2+El grammar (bmmConstantDecl, bmmPropertyDecl,
+//   bmmVariableDecl, bmmAssignment, dlConditionBranch, elArgsList, bmmClassAssertion,
+//   elExprForAll/ThereExists bodies, etc.), each with a different follow context. When ANTLR
+//   escalates one of these loop-exit decisions to full-context (LL) analysis, its default
+//   (non-exact) mode deliberately stops looking as soon as it can guarantee the correct
+//   prediction, without proving there is no ambiguity for some other, unreached follow
+//   context - hence exact is always false here. See ParserATNSimulator's own comment on this
+//   trade-off ("we just can't say for sure there is an ambiguity without looking further").
+// - ANTLR always resolves a reported ambiguity by picking the lowest-numbered alternative,
+//   and for a `(...)* ` loop that is always "take another iteration" (the greedy, intended
+//   reading) - never "exit early".
+// - Verified directly: dumping the parse tree for inputs like `r.source = self` and
+//   `a = b and c = d` (both of which trigger this warning) shows the operators are built
+//   correctly regardless - e.g. `elExprEquality(elExprComparison(r.source), =,
+//   elExprComparison(self))` - not truncated or misparsed.
+//
+// Net effect: noisy but harmless. Eliminating the warning would require restructuring away
+// from a widely shared elExpression subtree (e.g. back to native left-recursion, which is
+// what an earlier grammar iteration used to dodge a *different*, genuine ambiguity - see git
+// history) - not something to take on just to silence a cosmetic warning.
+//
 elExpression:
       elExprTernary
     | elTuple
