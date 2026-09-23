@@ -139,7 +139,7 @@ durationIntervalRange :
 durationIntervals : durationInterval ( ',' durationInterval )* ;
 
 // new style term codes of form #xxxxx, #terminology_id::code
-termCodeValue : QUALIFIED_TERM_CODE_ID | LOCAL_TERM_CODE_ID ;
+termCodeValue : QUALIFIED_TERM_CODE_ID | LOCAL_TERM_CODE_ID | QUALIFIED_TERM_CODE_REF | '[' ( ID_CODE | AT_CODE | AC_CODE ) ']' ;
 termCodeListValue : termCodeValue ( ',' termCodeValue )* ;
 
 relop : SYM_LE | SYM_GE | SYM_GT | SYM_LT ;
