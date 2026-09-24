@@ -1,0 +1,104 @@
+= Parser Design
+
+The design concept of the EL expression grammar is known in formal language theory and compiler construction as a *stratified grammar* (or a precedence-stratified grammar). We followed a similar approach to its use in Kotlin.
+
+By assigning each operator tier its own distinct non-terminal production rule—starting at the root expression and cascading downward—the grammar encodes operator precedence and associativity directly into the syntactic derivation tree, completely eliminating ambiguity .
+
+== The Core Concept: Precedence Inversion
+
+In context-free grammars (CFGs) and parsing algorithms (such as LL(k), LR, or ANTLR 4), an unstratified expression rule like expr: expr op expr | primary is inherently ambiguous because an input like a + b * c admits multiple parse trees .
+
+A stratified grammar resolves this by establishing an inverse relationship between production hierarchy and operator binding strength :
+
+* Lowest precedence rules sit at the top of the grammar: The root rule (expression) derives the loosest-binding operations (such as assignment or disjunction) .
+* Highest precedence rules sit deepest in the grammar: Operators that bind most tightly (such as member access, indexing, unary operators, and primary literals) are reached only after descending through all intermediate rules .
+* Evaluation depth: In the resulting parse tree (AST/CST), higher-precedence nodes end up deeper away from the root, ensuring they are evaluated first during bottom-up tree traversals or reductions .
+
+== Kotlin's Stratification Cascade
+
+In the https://github.com/Kotlin/kotlin-spec/blob/release/grammar/src/main/antlr/KotlinParser.g4[official Kotlin grammar specification^], the expression hierarchy forms an unbroken chain of non-terminals, where rule $N$ delegates directly to rule $N+1$ :
+
+----
+expression
+    : disjunction (assignmentOperator disjunction)*
+    ;
+
+disjunction
+    : conjunction ('||' conjunction)*
+    ;
+
+conjunction
+    : equality ('&&' equality)*
+    ;
+
+equality
+    : comparison (equalityOperator comparison)*
+    ;
+
+comparison
+    : genericCallLikeComparison (comparisonOperator genericCallLikeComparison)*
+    ;
+
+// ... down through Elvis, infix, range, additive, multiplicative, prefix, postfix ...
+
+primaryExpression
+    : '(' expression ')'
+    | literalConstant
+    | simpleIdentifier
+    | ...
+    ;
+
+----
+
+Each tier handles one level of precedence and references the rule immediately below it for its operands. At the bottom of the chain, primaryExpression loops back to expression via parenthesized groupings '(' expression ')', which resets the precedence hierarchy at an explicitly nested level.
+
+== Engineering Benefits
+
+Structuring a grammar this way yields specific architectural benefits for compilers and tooling:
+
+* Deterministic, Conflict-Free Grammars: It yields an unambiguous grammar that can be formally verified and used across parser generators (like ANTLR or Grammar-Kit) without relying on ad-hoc shift/reduce disambiguation tables .
+* Explicit PSI Tree Typings: In IntelliJ's Program Structure Interface (PSI), each grammar rule corresponds to a concrete AST node class (such as KtBinaryExpression, KtPrefixExpression, or KtDotQualifiedExpression) . This enables static inspection, refactoring, and linting rules to query precise syntactic constructs without inspecting raw operator token types at every step .
+* Grammar Modularity: New operator categories (such as the open-ended range operator ..< introduced in Kotlin 1.9) can be inserted into the grammar hierarchy at an exact precedence slot without perturbing the syntactic definitions of surrounding tiers.
+
+== Efficient Parsing
+
+ANTLR parses stratified grammars efficiently through its Adaptive LL(*) (ALL(*)) prediction engine, which converts grammar decisions into dynamic, highly cached deterministic state transitions .
+
+While stratified grammars introduce dozens of cascading non-terminals, ANTLR optimizes their execution through specific architectural mechanisms:
+
+=== Trivial Lookahead Decisions ($LL(1)$ and $SLL$)
+
+In a stratified grammar, every rule typically consists of a mandatory descent followed by an optional tail loop:
+
+----
+additiveExpression
+    : multiplicativeExpression (('+' | '-') multiplicativeExpression)*
+    ;
+----
+
+When the parser enters `additiveExpression`, it faces no branch decision—it unconditionally invokes `multiplicativeExpression`.
+
+The only decision point is whether to enter or exit the `(...)*` loop:
+
+* The parser inspects the next lookahead token.
+* If the token is + or -, it enters the loop.
+* If the token is anything else (e.g., ;, ), ,), it immediately exits without consuming more tokens.
+
+Because these decisions are unambiguous and require only a single lookahead token ($k=1$), ANTLR resolves them via Strong LL ($SLL(1)$) prediction—the fastest execution mode available to the parser.
+
+=== Dynamic DFA Caching (Warm-up Acceleration)
+
+ANTLR 4 does not perform heavy static DFA computations ahead of time. Instead, it uses adaptive analysis:
+
+* First pass (ATN simulation): When encountering a decision point for the first time, ANTLR simulates transitions over its augmented transition network (ATN).
+* DFA edge generation: Once it determines the correct branch, it caches the decision path inside a lookahead Deterministic Finite Automaton (DFA).
+* Subsequent passes: Future encounters with that grammar state skip ATN simulation entirely. The parser transitions through the cached DFA in $O(1)$ time per token, running at near-native array lookup speed.
+
+=== Two-Stage Parsing Optimization ($SLL$ vs. Full $LL$)
+
+ANTLR parsers employ a two-stage parsing strategy (PredictionMode.SLL followed by PredictionMode.LL):
+
+Stage 1 ($SLL$ mode): The parser runs assuming decisions depend purely on local lookahead sets, bypassing full call-stack context checks. Because stratified expressions have clear operator delimiters, virtually all expression decisions succeed in this ultra-fast pass.
+
+Stage 2 ($LL$ fallback): Only if an explicit syntactic ambiguity or conflict arises does the parser roll back and invoke the full context-sensitive $ALL(*)$ algorithm.
+

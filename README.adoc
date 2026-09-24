@@ -1,0 +1,27 @@
+= grammar-tools - Antlr tools for SPLASH
+
+== Overview
+
+This project provides:
+
+* Antlr4 grammars for common types, identifiers and symbols, including for openEHR;
+* an Antlr4 Expression Language (EL) parser, based on the https://specifications.openehr.org/releases/LANG/development/bmm3.html#_expressions[BMM Expression meta-model^];
+* an EL reader, that wraps the parser, and permits a full text to be parsed;
+* utilities, including various common data structures used in SPLASH, and also a simple Logger;
+* some test harness common code.
+
+== Parsers
+
+The EL Parser includes grammars for Cadl2, which can appear in EL statements, as well as its primary use in https://specifications.openehr.org/releases/AM/development/ADL2.html[openEHR ADL Archetypes^].
+
+The EL parser generates as output an instance of the Expression part of the BMM meta-model, linked above. It does this by traversing the native Antlr AST with a visitor, which is based on the generated listener.
+
+The EL parse uses a stratified parser design, which is <<parser-design.adoc#_parser_design,described in more detail here>>.
+
+== Re-using This project
+
+You will generally want to reuse this repository if you have higher level grammars in which EL or Cadl2 can appear, e.g.:
+
+* a modelling or programming language in which expressions can appear in statements;
+* the openEHR Archetype Definition Language (ADL).
+
