@@ -86,12 +86,20 @@ class CommonErrorListener : ANTLRErrorListener {
         configs: ATNConfigSet
     ) {
         val input = recognizer.tokenStream.getText(Interval(startIndex, stopIndex))
-        val warning: String =
-            String.format("FULL AMBIGUITY: %d-%d, exact: %b, input: %s", startIndex, stopIndex, exact, input)
+
+        // startIndex / stopIndex are token indices, so obtain the source position from the start token
+        val startToken = recognizer.tokenStream.get(startIndex)
+        val line = lineNumber(startToken.line)
+        val column = startToken.charPositionInLine
+
+        val warning: String = String.format(
+            "FULL AMBIGUITY at %d:%d (tokens %d-%d), exact: %b, input: %s",
+            line, column, startIndex, stopIndex, exact, input
+        )
         if (this.isLogEnabled) {
             Logger.debug{tagStr + warning}
         }
-        errors.addWarning(tag, warning)
+        errors.addWarning(tag, warning, "FULL AMBIGUITY", line, column, input.length, input)
     }
 
     override fun reportAttemptingFullContext(
