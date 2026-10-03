@@ -101,7 +101,7 @@ elExprTerminal:
 
 elExprParen: '(' elExpression ')' ;
 
-elExprMatches: elValueGenerator SYM_MATCHES '{' cObjectMatcher '}' ;
+elExprMatches: elValueGenerator SYM_MATCHES '{' cInlinePrimitiveObject '}' ;
 
 elExprForAll: SYM_FOR_ALL elVariableId ':' elValueGenerator '¦' elExpression ;
 
