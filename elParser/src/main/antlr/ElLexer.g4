@@ -18,7 +18,7 @@ channels {
 // ------------------ lines and comments ------------------
 
 // inline comment, i.e. right side of text
-CMT_LINE : '//' ~[\r\n]* -> channel(COMMENT) ;
+CMT_LINE : '||' ~[\r\n]* -> channel(COMMENT) ;
 
 // These are used in decision tables, but are really comments
 BLOCK_DELIM : '====' '='* EOL ;
