@@ -21,7 +21,6 @@ rootProject.name = "grammar-tools"
 // Shared ANTLR grammar sources and parser framework, consumed by bmm-tools and amm-tools
 // via Gradle composite builds (includeBuild / source dependencies) rather than copied.
 include(":grammar-core")
-include(":elParser")
 include(":odinParser")
 include(":grammarUtils")
 include(":testFixtures")

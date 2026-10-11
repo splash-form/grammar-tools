@@ -26,7 +26,7 @@ class BuildConvention : Plugin<Project> {
             // Pin the JVM toolchain explicitly so every module targets the same bytecode
             // version regardless of the ambient JDK a given `./gradlew` invocation happens to
             // pick up (IDE run config, ad-hoc shell, a different machine, ...). Without this,
-            // published artifacts (e.g. elParser) silently capture whatever JDK compiled them,
+            // published artifacts (e.g. grammarUtils) silently capture whatever JDK compiled them,
             // and a consumer built under a different ambient JDK fails dependency resolution
             // with a "compatible with JVM runtime version N" mismatch.
             extensions.configure(KotlinJvmProjectExtension::class.java) {

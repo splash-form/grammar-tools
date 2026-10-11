@@ -4,11 +4,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-grammar-tools holds ANTLR grammar sources and a small expression/constraint-language parser
-framework shared by [`bmm-tools`](../bmm-tools) and [`amm-tools`](../amm-tools). It used to live
-inside `bmm-tools` (as `grammar-core`, `elParser`, `bmmUtils`, and `testFixtures`) but was
-extracted here — via `git subtree split`, so history/blame are preserved — once `amm-tools` needed
-the same grammars (and test infrastructure).
+grammar-tools holds shared ANTLR grammar sources and utilities used by [`bmm-tools`](../bmm-tools)
+and [`amm-tools`](../amm-tools). It used to live inside `bmm-tools` (as `grammar-core`, `elParser`,
+`bmmUtils`, and `testFixtures`) but was extracted here — via `git subtree split`, so history/blame
+are preserved — once `amm-tools` needed the same grammars (and test infrastructure). `elParser`
+itself was later moved on to `bmm-tools` (again via `git subtree split`) to simplify the BMM/EL
+metamodel interdependencies; `amm-tools` now consumes it from there instead.
 
 This repo builds standalone (`./gradlew build`) and is also consumed by both `bmm-tools` and
 `amm-tools` as a Gradle **composite build** (`includeBuild("../grammar-tools")` in their
@@ -21,29 +22,30 @@ that expose `.g4` sources.
 
 - **`grammar-core`** — no Kotlin code. Foundational lexer/parser grammars
   (`PrimitiveTypesLexer`, `GeneralIdsLexer`, `OpenehrIdsLexer`, `SymbolsLexer`,
-  `PrimitiveValuesLexer`, `PrimitiveValuesParser`) imported by both `elParser`'s own grammars and
+  `PrimitiveValuesLexer`, `PrimitiveValuesParser`) imported by `bmm-tools`' `elParser` grammars and
   consumers' grammars (`bmmParser`'s `BmmlLexer.g4`, `ammParser`'s `Adl2Lexer.g4`). Exposes
   `src/main/antlr/` via the custom `antlr-grammar-source` Gradle configuration; never published to
   Maven (there's nothing to publish — no compiled output).
-- **`elParser`** — real Kotlin module: base ANTLR parser framework (`SyntaxReader`, ANTLR error
-  handling) plus the EL (Expression Language) and cADL (constraint) readers/grammars. Published to
-  Maven (`org.splashform:elParser`) for its compiled classes, *and* exposes its own `.g4` sources
-  the same way `grammar-core` does, via the `grammarElements` configuration, since consumers'
-  grammars import `ElLexer.g4`/`Cadl2Lexer.g4` directly. Depends on `grammarUtils` via a plain
-  `project(":grammarUtils")` reference (same repo).
+- **`odinParser`** — real Kotlin module for the ODIN data-notation grammar/reader. Depends on
+  `grammar-core` and `grammarUtils` via plain `project()` references (same repo).
 - **`grammarUtils`** — generic utilities (`Interval`, `MultiplicityInterval`, logging/collection
-  helpers). Originally `bmm-tools`' own `bmmUtils` module; moved here (and renamed, since it's no
-  longer BMM-specific) because `elParser` depends on it and needed to build standalone without
-  pulling in `bmm-tools`' whole module tree. Published to Maven (`org.splashform:grammarUtils`) for
-  consumers that only want it directly, but within this repo it's a same-repo source dependency —
-  no publish step involved in normal development.
+  helpers, ANTLR-support classes like `SyntaxReader`/`SyntaxUtils`/`CommonErrorListener`).
+  Originally `bmm-tools`' own `bmmUtils` module; moved here (and renamed, since it's no longer
+  BMM-specific) because `elParser` (at the time still in this repo) depended on it and needed to
+  build standalone without pulling in `bmm-tools`' whole module tree. Published to Maven
+  (`org.splashform:grammarUtils`) for consumers that only want it directly, but within this repo
+  it's a same-repo source dependency — no publish step involved in normal development.
 - **`testFixtures`** — test-only helper (`ReaderTestUtil`, package `org.splashform.antlr4`) that
   runs a `SyntaxReader` against pass/fail groups of resource files under a test module's
   classpath. Originally `bmm-tools`' own `testFixtures` module; moved here because both
   `bmmParser` (in `bmm-tools`) and `ammParser` (in `amm-tools`) need it for their grammar reader
-  tests. Depends on `elParser` via `project(":elParser")`; `elParser`'s own tests depend back on
-  it via `project(":testFixtures")` — not a cycle, since that's `elParser`'s *test* source set
-  depending on a module whose *main* source set depends on `elParser`'s *main* source set.
+  tests. Depends only on `grammarUtils` (for `SyntaxReader`) — it has no dependency on `elParser`,
+  even though `elParser`'s own tests (now in `bmm-tools`) depend on `testFixtures`; that's a
+  one-directional edge, not a cycle.
+
+`elParser` (base ANTLR parser framework, EL/cADL readers and grammars) used to live here too, but
+has moved to [`bmm-tools`](../bmm-tools) — see that repo's `CLAUDE.md`. `amm-tools` now consumes it
+from `bmm-tools` instead of from here, by the same coordinate (`org.splashform:elParser`).
 
 ## Consuming this repo
 
@@ -59,17 +61,15 @@ includeBuild("../grammar-tools")
 val libGrammars by configurations.creating { /* antlr-grammar-source attribute, as elsewhere */ }
 dependencies {
     libGrammars("org.splashform:grammar-core:0.1.0")
-    libGrammars("org.splashform:elParser:0.1.0")
-    implementation("org.splashform:elParser:0.1.0")
     implementation("org.splashform:grammarUtils:0.1.0")  // if the consumer needs it directly
     testImplementation("org.splashform:testFixtures:0.1.0")  // for reader/grammar tests
 }
 ```
 
 Gradle substitutes these coordinates with the real projects here because group/name match (the
-version string is required syntactically but doesn't drive substitution). This whole chain resolves
-entirely at source level — `elParser`'s own dependency on `grammarUtils` is internal to this repo —
-so consuming `bmm-tools`/`amm-tools` need no `mavenLocal()` entry or publish step for any of it.
+version string is required syntactically but doesn't drive substitution). This resolves entirely
+at source level, so consuming `bmm-tools`/`amm-tools` need no `mavenLocal()` entry or publish step
+for any of it.
 
 ## Making a change
 

@@ -20,7 +20,6 @@
           <set>
             <option value="$PROJECT_DIR$" />
             <option value="$PROJECT_DIR$/buildSrc" />
-            <option value="$PROJECT_DIR$/elParser" />
             <option value="$PROJECT_DIR$/grammar-core" />
             <option value="$PROJECT_DIR$/grammarUtils" />
             <option value="$PROJECT_DIR$/testFixtures" />
