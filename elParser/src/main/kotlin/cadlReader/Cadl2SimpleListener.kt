@@ -1057,12 +1057,12 @@ public class Cadl2SimpleListener : Cadl2ParserBaseListener() {
     /**
      * The default implementation does nothing.
      */
-    override fun enterTermCodeListValue(ctx: Cadl2Parser.TermCodeListValueContext) {}
+    override fun enterTermCodeValues(ctx: Cadl2Parser.TermCodeValuesContext) {}
 
     /**
      * The default implementation does nothing.
      */
-    override fun exitTermCodeListValue(ctx: Cadl2Parser.TermCodeListValueContext) {}
+    override fun exitTermCodeValues(ctx: Cadl2Parser.TermCodeValuesContext) {}
 
     /**
      * The default implementation does nothing.

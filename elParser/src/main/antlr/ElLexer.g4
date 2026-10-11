@@ -32,7 +32,7 @@ WS       : [ \t\r]     -> channel(HIDDEN) ;
 SYM_RESULT  : 'Result' ;
 SYM_SELF    : 'Self' ;
 SYM_IN      : 'in' ;
-SYM_CHOICE  : 'choice' ;
+SYM_WHEN    : 'when' ;
 SYM_CASE    : 'case' ;
 
 // --------- symbols ----------

@@ -285,24 +285,24 @@ dlCaseTable:
 
 //
 // condition chains (if/then statement equivalent)
-// choice in
+// when
 //   =========================================================
 //   er_positive and
 //   her2_negative and
-//   not ki67.in_range (#high):    #luminal_A,
+//   not ki67.in_range (#high) ->  #luminal_A,
 //   ---------------------------------------------------------
 //   er_positive and
 //   her2_negative and
-//   ki67.in_range (#high):        #luminal_B_HER2_negative,
+//   ki67.in_range (#high)     ->  #luminal_B_HER2_negative,
 //   ---------------------------------------------------------
-//   *:                            #none
+//   *                         ->  #none
 //   =========================================================
 //
-dlConditionTable: SYM_CHOICE SYM_IN BLOCK_DELIM ( dlConditionBranch ',' )+ ( dlConditionBranch | dlConditionDefaultBranch ) BLOCK_DELIM ;
+dlConditionTable: SYM_WHEN BLOCK_DELIM ( dlConditionBranch ',' )+ ( dlConditionBranch | dlConditionDefaultBranch ) BLOCK_DELIM ;
 
-dlConditionBranch: elExpression ':' elExpression ;
+dlConditionBranch: elExpression SYM_ARROW elExpression ;
 
-dlConditionDefaultBranch: SYM_ASTERISK ':' elExpression ;
+dlConditionDefaultBranch: SYM_ASTERISK SYM_ARROW elExpression ;
 
 //
 // Case tables, e.g.:
