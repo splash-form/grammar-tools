@@ -10,6 +10,10 @@ val antlrKotlinVersion = extra["antlrKotlinVersion"]
 
 dependencies {
     implementation(project(":elParser"))
+    // SyntaxReader now lives in grammarUtils (moved from elParser); ReaderTestUtil references
+    // it directly, and elParser's own dependency on grammarUtils is `implementation`-scoped
+    // (not exposed transitively), so this needs its own declaration here.
+    implementation(project(":grammarUtils"))
     implementation("com.strumenta:antlr-kotlin-runtime:${antlrKotlinVersion}")
     testImplementation(kotlin("test"))
 }
