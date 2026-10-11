@@ -22,5 +22,6 @@ rootProject.name = "grammar-tools"
 // via Gradle composite builds (includeBuild / source dependencies) rather than copied.
 include(":grammar-core")
 include(":elParser")
+include(":odinParser")
 include(":grammarUtils")
 include(":testFixtures")
