@@ -1,11 +1,11 @@
-package org.splashform.antlr
+package org.splashform.grammarUtils.antlr
 
 import com.strumenta.antlrkotlin.runtime.BitSet
 import org.antlr.v4.kotlinruntime.*
 import org.antlr.v4.kotlinruntime.atn.ATNConfigSet
 import org.antlr.v4.kotlinruntime.dfa.DFA
 import org.antlr.v4.kotlinruntime.misc.Interval
-import org.splashform.bmmUtils.Logger
+import org.splashform.grammarUtils.Logger
 
 class CommonErrorListener : ANTLRErrorListener {
     var isLogEnabled: Boolean = true

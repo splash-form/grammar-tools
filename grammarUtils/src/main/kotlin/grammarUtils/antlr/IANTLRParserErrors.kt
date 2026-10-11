@@ -1,4 +1,4 @@
-package org.splashform.antlr
+package org.splashform.grammarUtils.antlr
 
 /**
  * Created by pieter.bos on 19/10/15.

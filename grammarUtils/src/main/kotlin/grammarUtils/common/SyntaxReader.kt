@@ -1,9 +1,9 @@
-package org.splashform.elParser.common
+package org.splashform.grammarUtils.common
 
 import org.antlr.v4.kotlinruntime.*
 import org.antlr.v4.kotlinruntime.tree.ParseTreeListener
-import org.splashform.antlr.ANTLRParserErrors
-import org.splashform.antlr.CommonErrorListener
+import org.splashform.grammarUtils.antlr.ANTLRParserErrors
+import org.splashform.grammarUtils.antlr.CommonErrorListener
 
 abstract class SyntaxReader<L : Lexer, P : Parser>
     (logging: Boolean, keepAntlrErrors: Boolean) {

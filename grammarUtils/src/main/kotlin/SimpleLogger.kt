@@ -1,4 +1,4 @@
-package org.splashform.bmmUtils
+package org.splashform.grammarUtils
 
 enum class LogLevel { OFF, ERROR, WARN, TRACE, DEBUG }
 

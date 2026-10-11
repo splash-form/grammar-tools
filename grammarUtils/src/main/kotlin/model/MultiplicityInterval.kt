@@ -1,4 +1,4 @@
-package org.splashform.bmmUtils.model
+package org.splashform.grammarUtils.model
 
 /**
  * Integer interval, used for representing cardinality, occurrences etc.

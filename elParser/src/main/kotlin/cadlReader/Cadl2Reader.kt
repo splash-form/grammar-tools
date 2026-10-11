@@ -3,7 +3,7 @@ package org.splashform.elParser.cadlReader
 import org.antlr.v4.kotlinruntime.*
 import org.antlr.v4.kotlinruntime.tree.ParseTreeListener
 import org.antlr.v4.kotlinruntime.tree.ParseTreeWalker
-import org.splashform.elParser.common.SyntaxReader
+import org.splashform.grammarUtils.common.SyntaxReader
 import org.splashform.elParser.generated.Cadl2Lexer
 import org.splashform.elParser.generated.Cadl2Parser
 

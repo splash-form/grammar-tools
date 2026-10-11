@@ -1,4 +1,4 @@
-package org.splashform.elParser.common
+package org.splashform.grammarUtils.common
 
 import org.antlr.v4.kotlinruntime.*
 import org.antlr.v4.kotlinruntime.tree.TerminalNode

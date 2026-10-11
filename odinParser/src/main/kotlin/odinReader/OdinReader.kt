@@ -5,7 +5,7 @@ import org.antlr.v4.kotlinruntime.tree.ParseTreeListener
 import org.antlr.v4.kotlinruntime.tree.ParseTreeWalker
 import org.splashform.odinParser.generated.OdinLexer
 import org.splashform.odinParser.generated.OdinParser
-import org.splashform.elParser.common.SyntaxReader
+import org.splashform.grammarUtils.common.SyntaxReader
 
 class OdinReader  // -------------- Creation ------------------
     (logging: Boolean, keepAntlrErrors: Boolean) : SyntaxReader<OdinLexer, OdinParser>(logging, keepAntlrErrors) {

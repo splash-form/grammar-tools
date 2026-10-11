@@ -1,4 +1,4 @@
-package org.splashform.antlr
+package org.splashform.grammarUtils.antlr
 
 import java.util.stream.Collectors
 import kotlin.collections.HashMap

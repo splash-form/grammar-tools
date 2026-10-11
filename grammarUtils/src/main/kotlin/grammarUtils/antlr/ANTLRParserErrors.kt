@@ -1,4 +1,4 @@
-package org.splashform.antlr
+package org.splashform.grammarUtils.antlr
 
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory

@@ -40,7 +40,6 @@ dependencies {
     coreGrammars(project(":grammar-core"))
 
     implementation(project(":grammarUtils"))
-    implementation(project(":elParser"))
 
     antlr("org.antlr:antlr4:$antlrVersion")
     antlr("com.strumenta:antlr-kotlin-target:$antlrKotlinVersion")

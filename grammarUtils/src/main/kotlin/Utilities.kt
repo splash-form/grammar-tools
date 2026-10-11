@@ -1,4 +1,4 @@
-package org.splashform.bmmUtils
+package org.splashform.grammarUtils
 
 import kotlinx.datetime.*
 import kotlinx.serialization.Serializable

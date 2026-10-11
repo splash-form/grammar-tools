@@ -1,4 +1,4 @@
-package org.splashform.antlr
+package org.splashform.grammarUtils.antlr
 
 class ANTLRParserMessage(
     group: String,

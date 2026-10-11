@@ -2,7 +2,7 @@ package org.splashform.antlr4
 
 import org.antlr.v4.kotlinruntime.CharStreams
 import org.antlr.v4.kotlinruntime.tree.ParseTreeListener
-import org.splashform.elParser.common.SyntaxReader
+import org.splashform.grammarUtils.common.SyntaxReader
 import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.Path
