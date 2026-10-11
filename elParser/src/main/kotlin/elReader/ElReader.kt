@@ -3,11 +3,9 @@ package org.splashform.elParser.elReader
 import org.antlr.v4.kotlinruntime.*
 import org.antlr.v4.kotlinruntime.tree.ParseTreeListener
 import org.antlr.v4.kotlinruntime.tree.ParseTreeWalker
-import org.splashform.bmmUtils.model.MultiplicityInterval
 import org.splashform.elParser.common.SyntaxReader
 import org.splashform.elParser.generated.ElLexer
 import org.splashform.elParser.generated.ElParser
-import org.splashform.elParser.generated.ElParserBaseListener
 
 class ElReader  // ---------------------- Creation ----------------------
     (logging: Boolean, keepAntlrErrors: Boolean) : SyntaxReader<ElLexer, ElParser>(logging, keepAntlrErrors) {
