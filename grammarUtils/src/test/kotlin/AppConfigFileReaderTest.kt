@@ -1,18 +1,19 @@
 package org.splashform.grammarUtils.config
 
+import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-class AppConfigTest {
+class AppConfigFileReaderTest {
 
-    private fun loadTestConfig(): AppConfig {
-        val text = AppConfigTest::class.java.getResourceAsStream("/app-config-test.json")
+    private fun loadTestConfig(): AppConfigFileReader {
+        val text = AppConfigFileReaderTest::class.java.getResourceAsStream("/app-config-test.json")
             ?.bufferedReader()?.readText()
             ?: throw IllegalStateException("Missing test resource app-config-test.json")
-        return AppConfig.fromJson(text)
+        return AppConfigFileReader.fromJson(text)
     }
 
     @Test
@@ -97,11 +98,66 @@ class AppConfigTest {
 
     @Test
     fun testEmptyConfigCanBeBuiltUpFromScratch() {
-        val config = AppConfig.empty()
+        val config = AppConfigFileReader.empty()
         assertFalse(config.hasPath("/groupA/item1"))
         config.putString("/groupA/item1", "built from scratch")
         config.putBooleanMap("/groupA/flags", mapOf("x" to true, "y" to false))
         assertEquals("built from scratch", config.getString("/groupA/item1"))
         assertEquals(mapOf("x" to true, "y" to false), config.getBooleanMap("/groupA/flags"))
+    }
+
+    @Test
+    fun testToJsonProducesParseableTextContainingPutValues() {
+        val config = AppConfigFileReader.empty()
+        config.putString("/groupA/item1", "round-trip value")
+
+        val jsonText = config.toJson()
+        assertTrue(jsonText.contains("round-trip value"))
+
+        val reparsed = AppConfigFileReader.fromJson(jsonText)
+        assertEquals("round-trip value", reparsed.getString("/groupA/item1"))
+    }
+
+    @Test
+    fun testForgetPathRemovesItemWithoutDisturbingSiblings() {
+        val config = loadTestConfig()
+        assertTrue(config.hasPath("/groupA/item1"))
+        config.forgetPath("/groupA/item1")
+        assertFalse(config.hasPath("/groupA/item1"))
+        assertEquals(42, config.getInt("/groupA/item3"))
+    }
+
+    @Test
+    fun testForgetPathRemovesWholeTopLevelGroup() {
+        val config = loadTestConfig()
+        assertTrue(config.hasPath("/namespaces"))
+        config.forgetPath("/namespaces")
+        assertFalse(config.hasPath("/namespaces"))
+    }
+
+    @Test
+    fun testForgetPathIsANoOpWhenPathDoesNotExist() {
+        val config = loadTestConfig()
+        config.forgetPath("/groupA/doesNotExist")
+        config.forgetPath("/noSuchGroup/item1")
+        assertEquals("hello world", config.getString("/groupA/item1"))
+    }
+
+    @Test
+    fun testToFileWritesToDiskAndFromFileReadsItBack() {
+        val config = loadTestConfig()
+        config.putString("/groupA/item1", "written to disk")
+
+        val tempFile = File.createTempFile("app-config-test", ".json")
+        tempFile.deleteOnExit()
+        config.toFile(tempFile)
+
+        val reloaded = AppConfigFileReader.fromFile(tempFile)
+        assertEquals("written to disk", reloaded.getString("/groupA/item1"))
+        assertEquals(42, reloaded.getInt("/groupA/item3"))
+        assertEquals(
+            mapOf("bmm" to "org.splashform.bmm", "amm" to "org.splashform.amm"),
+            reloaded.getStringMap("/namespaces")
+        )
     }
 }

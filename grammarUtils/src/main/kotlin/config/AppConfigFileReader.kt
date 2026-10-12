@@ -1,5 +1,6 @@
 package org.splashform.grammarUtils.config
 
+import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -13,7 +14,7 @@ import java.io.File
  * Thrown for any config-access failure: an unknown path, a path whose leaf has the
  * wrong shape for the accessor that was called (e.g. asking for a String where the
  * config holds a Map), or a path with more than the two `/group/item` levels
- * [AppConfig] supports.
+ * [AppConfigFileReader] supports.
  */
 class ConfigException(message: String) : RuntimeException(message)
 
@@ -30,7 +31,7 @@ class ConfigException(message: String) : RuntimeException(message)
  * Well-known paths are expected to be declared as constants in a separate,
  * application-specific class — this class only knows about raw path strings.
  */
-class AppConfig private constructor() {
+class AppConfigFileReader private constructor() {
 
     private lateinit var root: JsonObject
 
@@ -120,6 +121,29 @@ class AppConfig private constructor() {
     fun putBooleanMap(path: String, value: Map<String, Boolean>) =
         setAt(path, JsonObject(value.mapValues { it -> JsonPrimitive(it.value) }))
 
+    // ------------ Removal ------------
+
+    /**
+     * Remove the value at [path], if present. A no-op if [path] (or its enclosing group)
+     * doesn't already exist; removing the last item from a group leaves an empty group
+     * object behind rather than removing the group itself.
+     */
+    fun forgetPath(path: String) {
+        val segments = path.trim('/').split("/").filter { it -> it.isNotEmpty() }
+        if (segments.isEmpty() || segments.size > 2) {
+            throw ConfigException("Path '$path' must have one or two segments (/group/item)")
+        }
+        root = if (segments.size == 1) {
+            JsonObject(root.toMutableMap().also { it -> it.remove(segments[0]) })
+        } else {
+            val groupName = segments[0]
+            val itemName = segments[1]
+            val group = root[groupName] as? JsonObject ?: return
+            val updatedGroup = JsonObject(group.toMutableMap().also { it -> it.remove(itemName) })
+            JsonObject(root.toMutableMap().also { it -> it[groupName] = updatedGroup })
+        }
+    }
+
     // ------------ Path resolution ------------
 
     private fun resolveOrNull(path: String): JsonElement? {
@@ -192,21 +216,33 @@ class AppConfig private constructor() {
         return primitive.intOrNull ?: throw ConfigException("Value at '$path' is not an Integer: $primitive")
     }
 
+
+    // ------------ Serialization ------------
+
+    fun toJson(prettyPrint: Boolean = true): String {
+        val json = if (prettyPrint) prettyJson else Json
+        return json.encodeToString(root)
+    }
+
+    fun toFile(file: File, prettyPrint: Boolean = true) = file.writeText(toJson(prettyPrint))
+
     companion object {
-        fun empty(): AppConfig {
-            val config = AppConfig()
+        private val prettyJson = Json { prettyPrint = true }
+
+        fun empty(): AppConfigFileReader {
+            val config = AppConfigFileReader()
             config.root = JsonObject(emptyMap())
             return config
         }
 
-        fun fromJson(text: String): AppConfig {
-            val config = AppConfig()
+        fun fromJson(text: String): AppConfigFileReader {
+            val config = AppConfigFileReader()
             val parsed = Json.parseToJsonElement(text)
             config.root = parsed as? JsonObject
                 ?: throw ConfigException("Config root must be a JSON object")
             return config
         }
 
-        fun fromFile(file: File): AppConfig = fromJson(file.readText())
+        fun fromFile(file: File): AppConfigFileReader = fromJson(file.readText())
     }
 }
