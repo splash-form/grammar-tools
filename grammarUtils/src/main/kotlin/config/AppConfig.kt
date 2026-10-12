@@ -18,13 +18,14 @@ import java.io.File
 class ConfigException(message: String) : RuntimeException(message)
 
 /**
- * Read-only, two-level (`/group/item`) JSON app-config reader.
+ * Two-level (`/group/item`) JSON app-config reader/writer.
  *
  * Leaf values are limited to String/Boolean/Int primitives, or an Array/Map of one of
  * those primitive types — anything else present in the source JSON is simply never
  * read through a typed accessor (though [hasPath] still sees it, and a group/item
  * structured any other way will fail with [ConfigException] if a typed accessor is
- * called on it).
+ * called on it). The `put*` mutators create the enclosing group on demand, so a config
+ * can be built up from [empty] rather than only loaded from existing JSON.
  *
  * Well-known paths are expected to be declared as constants in a separate,
  * application-specific class — this class only knows about raw path strings.
@@ -89,6 +90,36 @@ class AppConfig private constructor() {
     fun getBooleanMap(path: String): Map<String, Boolean> =
         objectAt(path).mapValues { it -> requireBoolean(path, primitiveOrThrow(path, it.value)) }
 
+    // ------------ Scalar mutators ------------
+
+    fun putString(path: String, value: String) = setAt(path, JsonPrimitive(value))
+
+    fun putBoolean(path: String, value: Boolean) = setAt(path, JsonPrimitive(value))
+
+    fun putInt(path: String, value: Int) = setAt(path, JsonPrimitive(value))
+
+    // ------------ Array mutators ------------
+
+    fun putStringList(path: String, value: List<String>) =
+        setAt(path, JsonArray(value.map { it -> JsonPrimitive(it) }))
+
+    fun putIntList(path: String, value: List<Int>) =
+        setAt(path, JsonArray(value.map { it -> JsonPrimitive(it) }))
+
+    fun putBooleanList(path: String, value: List<Boolean>) =
+        setAt(path, JsonArray(value.map { it -> JsonPrimitive(it) }))
+
+    // ------------ Map mutators ------------
+
+    fun putStringMap(path: String, value: Map<String, String>) =
+        setAt(path, JsonObject(value.mapValues { it -> JsonPrimitive(it.value) }))
+
+    fun putIntMap(path: String, value: Map<String, Int>) =
+        setAt(path, JsonObject(value.mapValues { it -> JsonPrimitive(it.value) }))
+
+    fun putBooleanMap(path: String, value: Map<String, Boolean>) =
+        setAt(path, JsonObject(value.mapValues { it -> JsonPrimitive(it.value) }))
+
     // ------------ Path resolution ------------
 
     private fun resolveOrNull(path: String): JsonElement? {
@@ -106,6 +137,34 @@ class AppConfig private constructor() {
 
     private fun requireAt(path: String): JsonElement =
         resolveOrNull(path) ?: throw ConfigException("No config value at path '$path'")
+
+    /**
+     * Set the leaf value at [path], creating the enclosing group if it doesn't exist yet.
+     * [root] is immutable ([JsonObject] has no in-place mutators), so each call rebuilds the
+     * (small, two-level-deep) object tree from [path]'s segments up to [root] and reassigns it.
+     */
+    private fun setAt(path: String, value: JsonElement) {
+        val segments = path.trim('/').split("/").filter { it -> it.isNotEmpty() }
+        if (segments.isEmpty() || segments.size > 2) {
+            throw ConfigException("Path '$path' must have one or two segments (/group/item)")
+        }
+        root = if (segments.size == 1) {
+            JsonObject(root.toMutableMap().also { it -> it[segments[0]] = value })
+        } else {
+            val groupName = segments[0]
+            val itemName = segments[1]
+            val existingGroup = root[groupName]
+            val group = when (existingGroup) {
+                null -> JsonObject(emptyMap())
+                is JsonObject -> existingGroup
+                else -> throw ConfigException(
+                    "Value at '/$groupName' is not a Map, cannot set item '$itemName' on it"
+                )
+            }
+            val updatedGroup = JsonObject(group.toMutableMap().also { it -> it[itemName] = value })
+            JsonObject(root.toMutableMap().also { it -> it[groupName] = updatedGroup })
+        }
+    }
 
     private fun primitiveAt(path: String): JsonPrimitive = primitiveOrThrow(path, requireAt(path))
 
@@ -134,6 +193,12 @@ class AppConfig private constructor() {
     }
 
     companion object {
+        fun empty(): AppConfig {
+            val config = AppConfig()
+            config.root = JsonObject(emptyMap())
+            return config
+        }
+
         fun fromJson(text: String): AppConfig {
             val config = AppConfig()
             val parsed = Json.parseToJsonElement(text)

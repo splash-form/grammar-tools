@@ -61,4 +61,47 @@ class AppConfigTest {
         val config = loadTestConfig()
         assertEquals("fallback", config.getStringOrDefault("/groupA/doesNotExist", "fallback"))
     }
+
+    @Test
+    fun testPutStringCreatesGroupAndIsReadableAfterward() {
+        val config = loadTestConfig()
+        assertFalse(config.hasPath("/groupB/item1"))
+        config.putString("/groupB/item1", "new value")
+        assertTrue(config.hasPath("/groupB/item1"))
+        assertEquals("new value", config.getString("/groupB/item1"))
+    }
+
+    @Test
+    fun testPutStringOverwritesExistingValueWithoutDisturbingSiblings() {
+        val config = loadTestConfig()
+        config.putString("/groupA/item1", "replaced")
+        assertEquals("replaced", config.getString("/groupA/item1"))
+        assertEquals(42, config.getInt("/groupA/item3"))
+    }
+
+    @Test
+    fun testPutStringMapAtTopLevelGroup() {
+        val config = loadTestConfig()
+        config.putStringMap("/extras", mapOf("a" to "1", "b" to "2"))
+        assertEquals(mapOf("a" to "1", "b" to "2"), config.getStringMap("/extras"))
+    }
+
+    @Test
+    fun testPutIntListAndPutBoolean() {
+        val config = loadTestConfig()
+        config.putIntList("/groupA/counts", listOf(9, 8, 7))
+        config.putBoolean("/groupA/item2", false)
+        assertEquals(listOf(9, 8, 7), config.getIntList("/groupA/counts"))
+        assertFalse(config.getBoolean("/groupA/item2"))
+    }
+
+    @Test
+    fun testEmptyConfigCanBeBuiltUpFromScratch() {
+        val config = AppConfig.empty()
+        assertFalse(config.hasPath("/groupA/item1"))
+        config.putString("/groupA/item1", "built from scratch")
+        config.putBooleanMap("/groupA/flags", mapOf("x" to true, "y" to false))
+        assertEquals("built from scratch", config.getString("/groupA/item1"))
+        assertEquals(mapOf("x" to true, "y" to false), config.getBooleanMap("/groupA/flags"))
+    }
 }
