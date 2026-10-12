@@ -1,0 +1,13 @@
+{
+  "groupA": {
+    "item1": "hello world",
+    "item2": true,
+    "item3": 42,
+    "tags": ["alpha", "beta", "gamma"],
+    "counts": [1, 2, 3]
+  },
+  "namespaces": {
+    "bmm": "org.splashform.bmm",
+    "amm": "org.splashform.amm"
+  }
+}
