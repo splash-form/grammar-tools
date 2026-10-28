@@ -7,7 +7,7 @@ plugins {
 // Group/version are still needed so composite-build dependency substitution
 // ("org.splashform:grammar-core") can match this project from consumers.
 group = "org.splashform"
-version = "0.1.0"
+version = "0.2.2"
 
 val grammarElements by configurations.creating {
     isCanBeConsumed = true
