@@ -1,17 +1,21 @@
 package org.splashform.grammarUtils.logger
 
+import org.splashform.grammarUtils.LogLevel
+
 /**
- * One error or warning reported during a compilation pass, against a source location identified
- * by [sourceContextPath] (e.g. a file path or a grammar-rule-derived label — generic across
- * compilers, unlike [org.splashform.bmmParser.BmmStatus], which this is a copy of, keyed against
- * [org.splashform.bmmModel.metaModel.metaClass.BmmClass] specifically).
+ * One error or warning reported during a compilation pass, against a source artefact identified
+ * by [sourceArtefactMetatype], e.g. 'class', 'archetype' or whatever is being compiled;
+ * [sourceArtefactPath] (e.g. a file path or a grammar-rule-derived label. The [compilerContext]
+ * is a string describing the context in which the error or warning was reported, usually a class/
+ * function call site.
  */
 data class CompileStatus(
-    val isWarning: Boolean,
+    val level: LogLevel,
     val compilerContext: String,
-    val sourceContextPath: String,
+    val sourceArtefactMetatype: String,
+    val sourceArtefactPath: String,
     val sourceLine: Int,
     val message: String
 ) {
-    override fun toString(): String = "$sourceContextPath:$sourceLine $message ($compilerContext)"
+    override fun toString(): String = "$sourceArtefactMetatype $sourceArtefactPath:$sourceLine $message ($compilerContext)"
 }

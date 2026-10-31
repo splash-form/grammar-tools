@@ -27,6 +27,10 @@ object Logger {
 
     fun error(block: () -> String) =
         sink?.log(LogLevel.ERROR, block)
+
+    fun post(level: LogLevel, block: () -> String) =
+        sink?.log(level, block)
+
 }
 
 /**
