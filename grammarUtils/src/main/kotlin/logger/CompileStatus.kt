@@ -17,5 +17,11 @@ data class CompileStatus(
     val sourceLine: Int,
     val message: String
 ) {
+    /**
+     * True once this status has been logged (see [CompileStatusReporter.logAll]), so that it is
+     * not logged again. Not part of the data (equality, copy, etc.).
+     */
+    var isLogged: Boolean = false
+
     override fun toString(): String = "$sourceArtefactMetatype $sourceArtefactPath:$sourceLine $message ($compilerContext)"
 }

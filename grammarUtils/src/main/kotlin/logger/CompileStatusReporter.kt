@@ -31,6 +31,11 @@ class CompileStatusReporter(artefactName: String) {
     val statuses: MutableMap<String, MutableList<CompileStatus>> = mutableMapOf()
 
     /**
+     * Get the errors / warnings for one compilation item.
+     */
+    val statusListForPath: (String) -> List<CompileStatus> = { statuses[it] ?: emptyList() }
+
+    /**
      * True if there are any messages that are not warnings.
      */
     fun hasStatuses(level: LogLevel): Boolean = statuses.values.any { errList -> errList.any { it -> it.level == level } }
@@ -93,21 +98,25 @@ class CompileStatusReporter(artefactName: String) {
     }
 
     /**
-     * Log all statuses, grouped by source context path, with each group headed by the unit name and path.
+     * Log the statuses not logged already, grouped by source context path, with each group headed
+     * by the unit name and path, and mark them logged. Statuses accumulate across compilation
+     * phases, so calling this at the end of each phase logs just the statuses of that phase.
      *
-     * If [level] is WARN, log warnings and errors; if it is ERROR, log only errors.
+     * If [level] is WARN, log warnings and errors; if it is ERROR, log only errors (warnings are
+     * left unlogged). Each status is logged at its own level; the heading of a group, at the most
+     * severe level in it.
      */
     fun logAll(level: LogLevel, topHeader: String = "") {
         statuses.forEach { (path, statusList) ->
+            val toLog = statusList.filter { it -> !it.isLogged && it.level != LogLevel.OFF && it.level.ordinal <= level.ordinal }
             // only output the heading if there is something to report
-            if (level == LogLevel.ERROR && statusList.any { it.level == LogLevel.ERROR } || level == LogLevel.WARN && statusList.isNotEmpty())
-                Logger.warn { if (topHeader.isNotEmpty()) topHeader else "---------- element: $artefactName / $path ----------" }
-
-            statusList.forEach { status ->
-                if (level == LogLevel.WARN)
-                    Logger.post(level) { "  $status" }
-                else if (level == LogLevel.ERROR && status.level == LogLevel.ERROR)
-                    Logger.error{ " $status"}
+            if (toLog.isNotEmpty()) {
+                val headingLevel = toLog.minBy { it -> it.level.ordinal }.level
+                Logger.post(headingLevel) { if (topHeader.isNotEmpty()) topHeader else "---------- element: $artefactName / $path ----------" }
+                toLog.forEach { status ->
+                    Logger.post(status.level) { "  $status" }
+                    status.isLogged = true
+                }
             }
         }
     }
