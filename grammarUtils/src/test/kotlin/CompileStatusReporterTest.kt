@@ -58,4 +58,16 @@ internal class CompileStatusReporterTest {
         assertEquals(listOf("WARN ---------- element: unit / A ----------", "WARN class A:1 a warning"),
             logged { reporter.logAll(LogLevel.WARN) }.map { it -> it.substringBefore(" (") })
     }
+
+    @Test
+    fun logAllLogsToTheLoggerGivenOnly() {
+        val reporter = CompileStatusReporter("unit")
+        reporter.reportError("class", "A", 2, "an error")
+        val lines = mutableListOf<String>()
+        val logger = Logger(LoggerSink { level, message -> lines.add("$level ${message().trim()}") })
+
+        // nothing goes to the process-wide logger
+        assertTrue(logged { reporter.logAll(LogLevel.WARN, logger = logger) }.isEmpty())
+        assertEquals(listOf("ERROR ---------- element: unit / A ----------", "ERROR class A:2 an error"), lines.map { it -> it.substringBefore(" (") })
+    }
 }

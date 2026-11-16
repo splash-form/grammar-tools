@@ -4,7 +4,7 @@ import org.splashform.grammarUtils.LogLevel
 
 object CompilerOptions {
 
-    // set reporting level
+    // reporting level of compilers: by default, that of each new BMM repository
     var reportingLevel: LogLevel = LogLevel.WARN
 
 }

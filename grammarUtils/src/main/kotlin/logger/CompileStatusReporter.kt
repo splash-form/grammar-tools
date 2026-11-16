@@ -104,17 +104,17 @@ class CompileStatusReporter(artefactName: String) {
      *
      * If [level] is WARN, log warnings and errors; if it is ERROR, log only errors (warnings are
      * left unlogged). Each status is logged at its own level; the heading of a group, at the most
-     * severe level in it.
+     * severe level in it. The statuses are logged to [logger]: by default the process-wide one.
      */
-    fun logAll(level: LogLevel, topHeader: String = "") {
+    fun logAll(level: LogLevel, topHeader: String = "", logger: Logger = Logger) {
         statuses.forEach { (path, statusList) ->
             val toLog = statusList.filter { it -> !it.isLogged && it.level != LogLevel.OFF && it.level.ordinal <= level.ordinal }
             // only output the heading if there is something to report
             if (toLog.isNotEmpty()) {
                 val headingLevel = toLog.minBy { it -> it.level.ordinal }.level
-                Logger.post(headingLevel) { if (topHeader.isNotEmpty()) topHeader else "---------- element: $artefactName / $path ----------" }
+                logger.post(headingLevel) { if (topHeader.isNotEmpty()) topHeader else "---------- element: $artefactName / $path ----------" }
                 toLog.forEach { status ->
-                    Logger.post(status.level) { "  $status" }
+                    logger.post(status.level) { "  $status" }
                     status.isLogged = true
                 }
             }

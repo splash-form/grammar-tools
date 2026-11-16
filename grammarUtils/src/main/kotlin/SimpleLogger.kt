@@ -6,9 +6,15 @@ fun interface LoggerSink {
     fun log(level: LogLevel, message: () -> String)
 }
 
-object Logger {
+/**
+ * A logger, posting messages to its [sink] (which filters them by level, e.g. by [level]); none
+ * if no sink. The companion object, used as `Logger`, is the process-wide logger, for software
+ * errors, problems with configuration and the like; other instances route messages elsewhere,
+ * e.g. the compiler messages of a repository to the console of the window showing it.
+ */
+open class Logger(sink: LoggerSink? = null) {
     @Volatile
-    var sink: LoggerSink? = null
+    var sink: LoggerSink? = sink
 
     @Volatile
     var level: LogLevel = LogLevel.OFF
@@ -31,6 +37,8 @@ object Logger {
     fun post(level: LogLevel, block: () -> String) =
         sink?.log(level, block)
 
+    /** The process-wide logger. */
+    companion object : Logger()
 }
 
 /**
