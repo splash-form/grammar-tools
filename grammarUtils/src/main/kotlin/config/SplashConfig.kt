@@ -80,12 +80,15 @@ object SplashConfig {
      * The members of a window kept in the config: an item of [WINDOWS] (in [MODELS] and
      * [LIBRARY_WINDOWS], and the single item of those of [KNOWLEDGE]), the resource it shows
      * ([REFERENCE_MODEL] or [LIBRARY]) or whether it is [OPEN] (a single window, whose placement is
-     * kept while closed), and its placement; the single window [HOME] is such an item itself.
+     * kept while closed), and its placement; the single window [HOME] is such an item itself,
+     * with [SHOW_ON_STARTUP] instead of [OPEN].
      */
     object Window {
         const val REFERENCE_MODEL: String = "reference_model"
         const val LIBRARY: String = "library"
         const val OPEN: String = "open"
+        /** Whether the Home window is shown when the application starts (the opposite of its "Don't show again"). */
+        const val SHOW_ON_STARTUP: String = "show_on_startup"
         const val X: String = "x"
         const val Y: String = "y"
         const val WIDTH: String = "width"
