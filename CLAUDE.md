@@ -29,7 +29,11 @@ that expose `.g4` sources.
 - **`odinParser`** — real Kotlin module for the ODIN data-notation grammar/reader. Depends on
   `grammar-core` and `grammarUtils` via plain `project()` references (same repo).
 - **`grammarUtils`** — generic utilities (`Interval`, `MultiplicityInterval`, logging/collection
-  helpers, ANTLR-support classes like `SyntaxReader`/`SyntaxUtils`/`CommonErrorListener`).
+  helpers, ANTLR-support classes like `SyntaxReader`/`SyntaxUtils`/`CommonErrorListener`), and
+  the config of the SPLASH tools (package `config`: `AppConfigFileReader`, and `SplashConfig`, the
+  location and layout of `~/.config/splash/splash-wb.cfg.json`, the one config file of all the
+  SPLASH tools, with the migration from the files of earlier versions, `bmmwb.cfg.json` and
+  `awb.cfg.json`).
   Originally `bmm-tools`' own `bmmUtils` module; moved here (and renamed, since it's no longer
   BMM-specific) because `elParser` (at the time still in this repo) depended on it and needed to
   build standalone without pulling in `bmm-tools`' whole module tree. Published to Maven
