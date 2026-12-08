@@ -33,7 +33,17 @@ that expose `.g4` sources.
   the config of the SPLASH tools (package `config`: `AppConfigFileReader`, and `SplashConfig`, the
   location and layout of `~/.config/splash/splash-wb.cfg.json`, the one config file of all the
   SPLASH tools, with the migration from the files of earlier versions, `bmmwb.cfg.json` and
-  `awb.cfg.json`).
+  `awb.cfg.json`). All the keys of that file are defined in `SplashConfig`, and only there (the
+  top level and sections; `Terminology`, `Window`, `Publishing`, `Outputs`, `ArchetypeTools`
+  below them); the classes reading and writing the file refer to them. Files of earlier versions
+  are upgraded when read (`SplashConfig.upgraded`), so they keep working: keys renamed
+  (`logging-level` → `global_logging_level`, `models` → `reference_model_settings`, `libraries` →
+  `archetype_libraries`, `library_windows`/`archetype_library_windows` →
+  `archetype_library_settings`, its `outputs` → `generation_settings`, `home` → `home_window`), the
+  Knowledge Resources window moved into `knowledge`'s `windows` (one item), and `terminology` made
+  an object (`repository`, from the former string `terminology`; `units_repository`, from the
+  former top-level `units`; `namespaces` and `url_templates`, from `archetype_tools`, which is
+  dropped if left empty).
   Originally `bmm-tools`' own `bmmUtils` module; moved here (and renamed, since it's no longer
   BMM-specific) because `elParser` (at the time still in this repo) depended on it and needed to
   build standalone without pulling in `bmm-tools`' whole module tree. Published to Maven
