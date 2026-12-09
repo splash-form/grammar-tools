@@ -18,7 +18,7 @@ The SPLASH tools are four repositories, each building on the ones before it:
 | The ANTLR grammars shared by the parsers (identifiers, primitive types and values), the ODIN parser, common utilities, and the config file of the SPLASH tools.
 
 | https://github.com/splash-form/bmm-tools[bmm-tools^]
-| BMM: the meta-model, the BMML parser and compiler, the expression language, the specification and ontology publishers, and the terminology and units repositories.
+| BMM: the meta-model, the BMML parser and compiler, the expression language, the specification and ontology publishers, and the terminology and knowledge (units) repositories.
 
 | https://github.com/splash-form/amm-tools[amm-tools^]
 | Archetypes (ADL 2 / AOM 2): parsing, compiling, flattening, templates and operational templates, ADL 1.4 conversion, exports and reports; the `awb` command-line tool.

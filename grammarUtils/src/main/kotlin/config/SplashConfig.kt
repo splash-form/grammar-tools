@@ -11,15 +11,16 @@ import kotlinx.serialization.json.JsonObject
  * `~/.config/splash/splash-wb.cfg.json` ([DEFAULT_FILE]). Its layout, by member:
  *
  * * shared settings at the top level: [LOGGING_LEVEL], [REFERENCE_MODELS] (the BMM repositories,
- *   by name) and [CURRENT_REFERENCE_MODEL], [TERMINOLOGY] (the directories of the terminology and
- *   units repositories, the namespaces and URL templates: [Terminology]), [LIBRARIES] (the archetype libraries: [LOCATIONS], by name,
+ *   by name) and [CURRENT_REFERENCE_MODEL], [TERMINOLOGY] (the directory of the terminology
+ *   repository, the namespaces and URL templates: [Terminology]), [LIBRARIES] (the archetype libraries: [LOCATIONS], by name,
  *   and [CURRENT_LIBRARY_NAME]), [LANGUAGE], [ID_CODING];
  * * [ARCHETYPE_TOOLS]: the settings of the archetype tools (`compiler`, `export`, `kg`,
  *   `author_info`, ...);
  * * a section per kind of window of the SPLASH WorkBench: [MODELS] (`windows`,
- *   `publishing_profiles`), [LIBRARY_WINDOWS] (`windows`, [OUTPUTS]), [HOME], [KNOWLEDGE].
+ *   `publishing_profiles`), [LIBRARY_WINDOWS] (`windows`, [OUTPUTS]), [HOME], [KNOWLEDGE] (the
+ *   directory of the knowledge repository, and the Knowledge Resources window: [Knowledge]).
  *
- * All the keys of the file are defined here ([Terminology], [Window], [Publishing], [Outputs], [ArchetypeTools]
+ * All the keys of the file are defined here ([Terminology], [Knowledge], [Window], [Publishing], [Outputs], [ArchetypeTools]
  * for those below the top level), and only here.
 
  */
@@ -51,14 +52,21 @@ object SplashConfig {
     // ---- Members below the top level ----
 
     /**
-     * The members of [TERMINOLOGY]: the directories of the terminology and units repositories, and
-     * the terminology namespaces and URL templates of the archetype tools.
+     * The members of [TERMINOLOGY]: the directory of the terminology repository, and the terminology
+     * namespaces and URL templates of the archetype tools.
      */
     object Terminology {
         const val REPOSITORY: String = "repository"
-        const val UNITS_REPOSITORY: String = "units_repository"
         const val NAMESPACES: String = "namespaces"
         const val URL_TEMPLATES: String = "url_templates"
+    }
+
+    /**
+     * The members of [KNOWLEDGE]: the directory of the knowledge repository (its units in its
+     * directory `units`), and the Knowledge Resources window (its [WINDOWS], see [Window]).
+     */
+    object Knowledge {
+        const val REPOSITORY: String = "repository"
     }
 
     /**
