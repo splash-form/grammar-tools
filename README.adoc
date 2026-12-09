@@ -1,27 +1,116 @@
-= grammar-tools - Antlr tools for SPLASH
+= grammar-tools
+:toc: macro
+:toclevels: 1
 
-== Overview
+ANTLR grammars and common utilities shared by the SPLASH tools.
 
-This project provides:
+Status: in active development; used by https://github.com/splash-form/bmm-tools[bmm-tools^], https://github.com/splash-form/amm-tools[amm-tools^] and https://github.com/splash-form/splash-wb[splash-wb^].
 
-* Antlr4 grammars for common types, identifiers and symbols, including for openEHR;
-* an Antlr4 Expression Language (EL) parser, based on the https://specifications.openehr.org/releases/LANG/development/bmm3.html#_expressions[BMM Expression meta-model^];
-* an EL reader, that wraps the parser, and permits a full text to be parsed;
-* utilities, including various common data structures used in SPLASH, and also a simple Logger;
-* some test harness common code.
+toc::[]
 
-== Parsers
+== The SPLASH toolchain
 
-The EL Parser includes grammars for Cadl2, which can appear in EL statements, as well as its primary use in https://specifications.openehr.org/releases/AM/development/ADL2.html[openEHR ADL Archetypes^].
+The SPLASH tools are four repositories, each building on the ones before it:
 
-The EL parser generates as output an instance of the Expression part of the BMM meta-model, linked above. It does this by traversing the native Antlr AST with a visitor, which is based on the generated listener.
+[cols="1,4"]
+|===
+| https://github.com/splash-form/grammar-tools[grammar-tools^]
+| The ANTLR grammars shared by the parsers (identifiers, primitive types and values), the ODIN parser, common utilities, and the config file of the SPLASH tools.
 
-The EL parse uses a stratified parser design, which is <<parser-design.adoc#_parser_design,described in more detail here>>.
+| https://github.com/splash-form/bmm-tools[bmm-tools^]
+| BMM: the meta-model, the BMML parser and compiler, the expression language, the specification and ontology publishers, and the terminology and units repositories.
 
-== Re-using This project
+| https://github.com/splash-form/amm-tools[amm-tools^]
+| Archetypes (ADL 2 / AOM 2): parsing, compiling, flattening, templates and operational templates, ADL 1.4 conversion, exports and reports; the `awb` command-line tool.
 
-You will generally want to reuse this repository if you have higher level grammars in which EL or Cadl2 can appear, e.g.:
+| https://github.com/splash-form/splash-wb[splash-wb^]
+| The SPLASH WorkBench, the desktop application over all of the above.
+|===
 
-* a modelling or programming language in which expressions can appear in statements;
-* the openEHR Archetype Definition Language (ADL).
+Dependencies run one way: grammar-tools → bmm-tools → amm-tools → splash-wb. Each repository includes the ones before it as Gradle https://docs.gradle.org/current/userguide/composite_builds.html[composite builds^], so they are cloned side by side in one parent directory, and a change in any of them is picked up at once, with no publishing step.
 
+== Contents
+
+[cols="1,4"]
+|===
+| Module | Contents
+
+| `grammar-core`
+| ANTLR 4 grammars for common types, identifiers and symbols, including those of SPLASH and http://www.openEHR.org[openEHR^] (`GeneralIdsLexer`, `OpenehrIdsLexer`, `PrimitiveTypesLexer`, `PrimitiveValuesLexer`/`PrimitiveValuesParser`, `SymbolsLexer`). Grammar sources only, no Kotlin code: they are imported, at source level, by the grammars of the other repositories (the expression language, BMML, cADL, ADL).
+
+| `odinParser`
+| The parser of https://specifications.openehr.org/releases/LANG/development/odin.html[ODIN^] (Object Data Instance Notation), used by the archetype tools.
+
+| `grammarUtils`
+| Common utilities: data structures (intervals, multiplicities, ...), the support classes of the ANTLR readers (`SyntaxReader`, error listeners), a simple logger; and the config file of the SPLASH tools (`config.SplashConfig`: the location, `~/.config/splash/splash-wb.cfg.json`, and all the keys of that file).
+
+| `testFixtures`
+| Test support shared by the readers' tests (`ReaderTestUtil`).
+|===
+
+== Requirements
+
+* A JDK to run Gradle (17 or later). The build itself targets Java 17, and downloads that JDK if it is missing (Gradle toolchains, with the Foojay resolver).
+* Git.
+
+grammar-tools has no dependency on the other SPLASH repositories.
+
+== Getting the source
+
+[source,shell]
+----
+mkdir splashform && cd splashform
+git clone https://github.com/splash-form/grammar-tools.git
+----
+
+To work on the tools that use it, clone those beside it, in the same parent directory (see <<The SPLASH toolchain>>).
+
+== Building from source
+
+The repository includes the Gradle wrapper:
+
+[source,shell]
+----
+cd grammar-tools
+./gradlew build    # compile, generate the parsers, and run the tests
+./gradlew test     # the tests only
+./gradlew clean
+----
+
+The parsers are generated from the `.g4` grammars by https://github.com/Strumenta/antlr-kotlin[antlr-kotlin^] during the build.
+
+== Using as a library
+
+The modules are published as `org.splashform:<module>` (version: `grammarToolsVersion` in `gradle.properties`).
+
+The grammars of `grammar-core` are imported by other grammars at source level, which a binary dependency cannot provide: the repositories using them include grammar-tools as a composite build instead, in their `settings.gradle.kts`:
+
+[source,kotlin]
+----
+includeBuild("../grammar-tools")
+----
+
+and refer to its modules by coordinate (e.g. `implementation("org.splashform:grammarUtils:<version>")`), which Gradle substitutes with the projects of the included build.
+
+== Development
+
+* Open the repository (or a downstream one, to see all the repositories in one project) in IntelliJ IDEA, as a Gradle project.
+* The shared build logic is in a convention plugin in `buildSrc`; dependency versions are in `gradle.properties` and `gradle/libs.versions.toml`.
+* The design of the parsers is described in link:parser-design.adoc[parser-design.adoc].
+* `CLAUDE.md` holds detailed notes on the structure of the repository and its build.
+
+== Documentation
+
+* link:parser-design.adoc[The design of the parsers]
+* https://specifications.openehr.org/releases/LANG/development/odin.html[ODIN specification^]
+* https://specifications.openehr.org/releases/LANG/development/bmm3.html#_expressions[BMM expressions^] (the expression language of the parsers built on these grammars, in bmm-tools)
+
+== Licence
+
+GNU Affero General Public License, version 3: see link:LICENSE[LICENSE].
+
+Copyright (c) 2026 Ars Semantica, UK.
+
+== Contributing
+
+Issues and pull requests are welcome on https://github.com/splash-form/grammar-tools[GitHub^]. Please open an issue to discuss a significant change before starting on it.
