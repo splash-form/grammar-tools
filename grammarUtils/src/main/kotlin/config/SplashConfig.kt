@@ -96,6 +96,8 @@ object SplashConfig {
         const val OUTPUT: String = "output"
         const val NAV_GEN: String = "nav-gen"
         const val BMML_GEN: String = "bmml-gen"
+        const val TERMINOLOGY: String = "terminology"
+        const val KNOWLEDGE: String = "knowledge"
         const val COMPILER_REPORTING_LEVEL: String = "compiler-reporting-level"
     }
 
