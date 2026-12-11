@@ -17,10 +17,10 @@ import kotlinx.serialization.json.JsonObject
  * * [ARCHETYPE_TOOLS]: the settings of the archetype tools (`compiler`, `export`, `kg`,
  *   `author_info`, ...);
  * * a section per kind of window of the SPLASH WorkBench: [MODELS] (`windows`,
- *   `publishing_profiles`), [LIBRARY_WINDOWS] (`windows`, [OUTPUTS]), [HOME], [KNOWLEDGE] (the
+ *   `publishing_profiles`), [LIBRARY_WINDOWS] (`windows`, [OUTPUTS], [LIBRARY_SETTINGS]), [HOME], [KNOWLEDGE] (the
  *   directory of the knowledge repository, and the Knowledge Resources window: [Knowledge]).
  *
- * All the keys of the file are defined here ([Terminology], [Knowledge], [Window], [Publishing], [Outputs], [ArchetypeTools]
+ * All the keys of the file are defined here ([Terminology], [Knowledge], [Window], [Publishing], [Outputs], [LibrarySettings], [OptFilter], [ArchetypeTools]
  * for those below the top level), and only here.
 
  */
@@ -47,6 +47,8 @@ object SplashConfig {
     const val WINDOWS: String = "windows"
     const val PUBLISHING_PROFILES: String = "publishing_profiles"
     const val OUTPUTS: String = "generation_settings"
+    /** In [LIBRARY_WINDOWS]: the settings of each library, by its name (key of [LOCATIONS]): [LibrarySettings]. */
+    const val LIBRARY_SETTINGS: String = "library_settings"
     const val KNOWLEDGE: String = "knowledge"
 
     // ---- Members below the top level ----
@@ -112,6 +114,18 @@ object SplashConfig {
         const val IKM_LANGUAGES: String = "ikm_languages"
         const val IKM_OPT_DEFINITIONS: String = "ikm_opt_definitions"
         const val SWT_RM_ATTRIBUTES: String = "swt_rm_attributes"
+    }
+
+    /** The members of the settings of a library (in [LIBRARY_SETTINGS]). */
+    object LibrarySettings {
+        /** The languages and terminologies the operational templates are reduced to: [OptFilter]. */
+        const val OPT_FILTER: String = "opt_filter"
+    }
+
+    /** The members of [LibrarySettings.OPT_FILTER]: the languages and the term binding terminologies kept. */
+    object OptFilter {
+        const val LANGUAGES: String = "languages"
+        const val TERMINOLOGIES: String = "terminologies"
     }
 
     /** The settings of the archetype command-line tool (`awb`) in [ARCHETYPE_TOOLS], as JSON pointers from the root. */
