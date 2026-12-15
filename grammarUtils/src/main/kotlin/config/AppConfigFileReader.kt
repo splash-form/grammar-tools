@@ -13,13 +13,13 @@ import java.io.File
 /**
  * Thrown for any config-access failure: an unknown path, a path whose leaf has the
  * wrong shape for the accessor that was called (e.g. asking for a String where the
- * config holds a Map), or a path with more than the two `/group/item` levels
- * [AppConfigFileReader] supports.
+ * config holds a Map), or an empty path.
  */
 class ConfigException(message: String) : RuntimeException(message)
 
 /**
- * Two-level (`/group/item`) JSON app-config reader/writer.
+ * JSON app-config reader/writer, by paths of the members of nested objects, e.g. `/group/item` or
+ * `/archetype_tools/kg/ikm`.
  *
  * Leaf values are limited to String/Boolean/Int primitives, or an Array/Map of one of
  * those primitive types — anything else present in the source JSON is simply never
@@ -129,28 +129,51 @@ class AppConfigFileReader private constructor() {
      * object behind rather than removing the group itself.
      */
     fun forgetPath(path: String) {
-        val segments = path.trim('/').split("/").filter { it -> it.isNotEmpty() }
-        if (segments.isEmpty() || segments.size > 2) {
-            throw ConfigException("Path '$path' must have one or two segments (/group/item)")
-        }
-        root = if (segments.size == 1) {
-            JsonObject(root.toMutableMap().also { it -> it.remove(segments[0]) })
-        } else {
-            val groupName = segments[0]
-            val itemName = segments[1]
-            val group = root[groupName] as? JsonObject ?: return
-            val updatedGroup = JsonObject(group.toMutableMap().also { it -> it.remove(itemName) })
-            JsonObject(root.toMutableMap().also { it -> it[groupName] = updatedGroup })
-        }
+        val segments = segmentsOf(path)
+        root = updated(root, segments, path) { group, name -> group.remove(name) } ?: return
     }
 
     // ------------ Path resolution ------------
 
-    private fun resolveOrNull(path: String): JsonElement? {
+    /** The segments of [path]: the names of the members, from the root; at least one. */
+    private fun segmentsOf(path: String): List<String> {
         val segments = path.trim('/').split("/").filter { it -> it.isNotEmpty() }
-        if (segments.isEmpty() || segments.size > 2) {
-            throw ConfigException("Path '$path' must have one or two segments (/group/item)")
+        if (segments.isEmpty())
+            throw ConfigException("Path '$path' has no segments")
+        return segments
+    }
+
+    /**
+     * [obj] with [change] applied to the object at [segments] but the last (the group), on the
+     * member named by the last; each enclosing group created if absent, unless [createGroups] is
+     * false, when null is returned instead (nothing to change).
+     */
+    private fun updated(
+        obj: JsonObject,
+        segments: List<String>,
+        path: String,
+        createGroups: Boolean = false,
+        change: (MutableMap<String, JsonElement>, String) -> Unit
+    ): JsonObject? {
+        val members = obj.toMutableMap()
+        if (segments.size == 1) {
+            change(members, segments[0])
+            return JsonObject(members)
         }
+        val groupName = segments[0]
+        val group = when (val existing = members[groupName]) {
+            null -> if (createGroups) JsonObject(emptyMap()) else return null
+            is JsonObject -> existing
+            else -> if (createGroups)
+                throw ConfigException("Value at '$groupName' of '$path' is not a Map, cannot set '${segments.last()}' in it")
+            else return null
+        }
+        members[groupName] = updated(group, segments.drop(1), path, createGroups, change) ?: return null
+        return JsonObject(members)
+    }
+
+    private fun resolveOrNull(path: String): JsonElement? {
+        val segments = segmentsOf(path)
         var current: JsonElement = root
         for (segment in segments) {
             val obj = current as? JsonObject ?: return null
@@ -163,31 +186,12 @@ class AppConfigFileReader private constructor() {
         resolveOrNull(path) ?: throw ConfigException("No config value at path '$path'")
 
     /**
-     * Set the leaf value at [path], creating the enclosing group if it doesn't exist yet.
+     * Set the leaf value at [path], creating the enclosing groups if they don't exist yet.
      * [root] is immutable ([JsonObject] has no in-place mutators), so each call rebuilds the
-     * (small, two-level-deep) object tree from [path]'s segments up to [root] and reassigns it.
+     * object tree from [path]'s segments up to [root] and reassigns it.
      */
     private fun setAt(path: String, value: JsonElement) {
-        val segments = path.trim('/').split("/").filter { it -> it.isNotEmpty() }
-        if (segments.isEmpty() || segments.size > 2) {
-            throw ConfigException("Path '$path' must have one or two segments (/group/item)")
-        }
-        root = if (segments.size == 1) {
-            JsonObject(root.toMutableMap().also { it -> it[segments[0]] = value })
-        } else {
-            val groupName = segments[0]
-            val itemName = segments[1]
-            val existingGroup = root[groupName]
-            val group = when (existingGroup) {
-                null -> JsonObject(emptyMap())
-                is JsonObject -> existingGroup
-                else -> throw ConfigException(
-                    "Value at '/$groupName' is not a Map, cannot set item '$itemName' on it"
-                )
-            }
-            val updatedGroup = JsonObject(group.toMutableMap().also { it -> it[itemName] = value })
-            JsonObject(root.toMutableMap().also { it -> it[groupName] = updatedGroup })
-        }
+        root = updated(root, segmentsOf(path), path, createGroups = true) { group, name -> group[name] = value }!!
     }
 
     private fun primitiveAt(path: String): JsonPrimitive = primitiveOrThrow(path, requireAt(path))

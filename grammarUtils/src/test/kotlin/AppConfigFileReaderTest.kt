@@ -160,4 +160,25 @@ class AppConfigFileReaderTest {
             reloaded.getStringMap("/namespaces")
         )
     }
+
+    @Test
+    fun pathsMayHaveMoreThanTwoSegments() {
+        val config = AppConfigFileReader.fromJson("""{ "archetype_tools": { "kg": { "ikm": true, "form": "flat" } }, "top": "t" }""")
+        assertTrue(config.getBoolean("/archetype_tools/kg/ikm"))
+        assertEquals("flat", config.getStringOrDefault("/archetype_tools/kg/form", "differential"))
+        assertEquals("differential", config.getStringOrDefault("/archetype_tools/export/form", "differential"))
+        assertEquals("t", config.getString("/top"))
+
+        config.putString("/archetype_tools/export/adl2_coding/x", "y")
+        assertEquals("y", config.getString("/archetype_tools/export/adl2_coding/x"))
+        assertTrue(config.getBoolean("/archetype_tools/kg/ikm"))
+        config.forgetPath("/archetype_tools/kg/ikm")
+        assertFalse(config.hasPath("/archetype_tools/kg/ikm"))
+        assertEquals("flat", config.getString("/archetype_tools/kg/form"))
+        // forgetting under a group that does not exist does nothing
+        config.forgetPath("/no/such/group")
+        // a group that is not a Map cannot hold a value
+        assertFailsWith<ConfigException> { config.putString("/top/x", "y") }
+        assertFailsWith<ConfigException> { config.getString("/") }
+    }
 }

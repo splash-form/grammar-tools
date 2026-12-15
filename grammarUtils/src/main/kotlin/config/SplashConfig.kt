@@ -13,7 +13,7 @@ import kotlinx.serialization.json.JsonObject
  * * shared settings at the top level: [LOGGING_LEVEL], [REFERENCE_MODELS] (the BMM repositories,
  *   by name) and [CURRENT_REFERENCE_MODEL], [TERMINOLOGY] (the directory of the terminology
  *   repository, the namespaces and URL templates: [Terminology]), [LIBRARIES] (the archetype libraries: [LOCATIONS], by name,
- *   and [CURRENT_LIBRARY_NAME]), [LANGUAGE], [ID_CODING];
+ *   and [CURRENT_LIBRARY_NAME]), [LANGUAGE], [ID_CODING], [KG_ORG_ROOT_URI], [TIRS_IKM_ROOT_IRI];
  * * [ARCHETYPE_TOOLS]: the settings of the archetype tools (`compiler`, `export`, `kg`,
  *   `author_info`, ...);
  * * a section per kind of window of the SPLASH WorkBench: [MODELS] (`windows`,
@@ -40,6 +40,18 @@ object SplashConfig {
     const val CURRENT_LIBRARY_NAME: String = "current_library_name"
     const val LANGUAGE: String = "language"
     const val ID_CODING: String = "display_id_coding"
+    /**
+     * The root URI of the organisation of the knowledge graphs (the IKM ontologies of the reference
+     * models and of the archetype libraries), e.g. `http://kg.uid.regionstockholm.se`; the tools'
+     * default if not set.
+     */
+    const val KG_ORG_ROOT_URI: String = "kg_org_root_uri"
+    /**
+     * The root IRI of the tool and base ontologies of the knowledge graphs, IKM and TIRS (their
+     * namespaces `<root>/ikm/ont/` and `<root>/tirs/ont/`), e.g. `http://bki.skane.se`; the
+     * tools' default if not set.
+     */
+    const val TIRS_IKM_ROOT_IRI: String = "tirs_ikm_root_iri"
     const val ARCHETYPE_TOOLS: String = "archetype_tools"
     const val MODELS: String = "reference_model_settings"
     const val LIBRARY_WINDOWS: String = "archetype_library_settings"
